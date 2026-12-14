@@ -1,0 +1,38 @@
+
+name: Deploy Survival Logic Studio
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Extract project
+        run: unzip -o survival-logic-video-fixed.zip
+
+      - name: Install dependencies
+        working-directory: survival-logic-video
+        run: npm install
+
+      - name: Build Remotion Studio
+        working-directory: survival-logic-video
+        run: npx remotion bundle
+
+      - name: Publish website
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: survival-logic-video/build
+          branch: gh-pages
