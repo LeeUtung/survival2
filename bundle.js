@@ -2,7 +2,7 @@
 /******/ 	"use strict";
 /******/ 	var __webpack_modules__ = ({
 
-/***/ 3663
+/***/ 5522
 (__unused_webpack_module, __unused_webpack___webpack_exports__, __webpack_require__) {
 
 
@@ -429,6 +429,36 @@ __webpack_require__.d(three_module_namespaceObject, {
   ZeroSlopeEnding: () => (ZeroSlopeEnding),
   ZeroStencilOp: () => (ZeroStencilOp),
   createCanvasElement: () => (createCanvasElement)
+});
+
+// NAMESPACE OBJECT: ./src/environments/props.tsx
+var props_namespaceObject = {};
+__webpack_require__.r(props_namespaceObject);
+__webpack_require__.d(props_namespaceObject, {
+  Fo: () => (Books),
+  l4: () => (Bottle),
+  $2: () => (Cabinet),
+  TZ: () => (Can),
+  CA: () => (Candle),
+  sQ: () => (Chair),
+  zD: () => (props_Clock),
+  ec: () => (Crate),
+  jJ: () => (Curtain),
+  $z: () => (Door),
+  Hf: () => (Dust),
+  wI: () => (Frame),
+  n5: () => (Litter),
+  sf: () => (Mug),
+  mM: () => (Pack),
+  bc: () => (Phone),
+  ed: () => (Plant),
+  sx: () => (Radio),
+  xj: () => (Shaft),
+  qB: () => (Sofa),
+  XI: () => (Table),
+  fJ: () => (TableLamp),
+  jB: () => (WallBits),
+  p8: () => (Window)
 });
 
 // EXTERNAL MODULE: ./node_modules/remotion/dist/esm/index.mjs
@@ -86832,6 +86862,11 @@ const ease = (a, b, t) => {
 const mix = (a, b, k) => a + (b - a) * k;
 const mixP = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k)];
 const mixV = (a, b, k) => [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
+const math_clamp = (v, a, b) => Math.min(Math.max(v, a), b);
+const rnd = (i) => {
+  const x = Math.sin(i * 127.1 + 31.7) * 43758.5453;
+  return x - Math.floor(x);
+};
 
 ;// ./src/lib/textures.ts
 
@@ -86878,6 +86913,47 @@ const facade = (color, cols, rows) => paint(cols * 64, rows * 64, (g) => {
       g.fillRect(x * 64 + 19, y * 64 + 17, 26, 32);
     }
 });
+const speckle = (g, colors, n, size) => {
+  for (let i = 0; i < n; i++) {
+    g.fillStyle = colors[i % colors.length];
+    g.fillRect(rnd(i) * 1024, rnd(i + 5e3) * 1024, size + rnd(i + 9) * size, size);
+  }
+};
+const asphaltTex = paint(1024, 1024, (g) => {
+  g.fillStyle = "#77727f";
+  g.fillRect(0, 0, 1024, 1024);
+  speckle(g, ["#6c6775", "#837e8b"], 900, 7);
+});
+const grassTex = paint(1024, 1024, (g) => {
+  g.fillStyle = "#86b35e";
+  g.fillRect(0, 0, 1024, 1024);
+  speckle(g, ["#759f50", "#98c26c", "#6c9449"], 1400, 6);
+});
+const tileTex = paint(1024, 1024, (g) => {
+  g.fillStyle = "#e6dfd0";
+  g.fillRect(0, 0, 1024, 1024);
+  for (let x = 0; x < 8; x++)
+    for (let y = 0; y < 8; y++) {
+      g.fillStyle = (x + y) % 2 ? "#d6ccba" : "#e9e3d5";
+      g.fillRect(x * 128 + 3, y * 128 + 3, 122, 122);
+    }
+});
+const brickTex = paint(1024, 1024, (g) => {
+  g.fillStyle = "#d8b49a";
+  g.fillRect(0, 0, 1024, 1024);
+  for (let y = 0; y < 20; y++)
+    for (let x = -1; x < 8; x++) {
+      g.fillStyle = ["#b86a52", "#c4745a", "#a95f4b"][Math.floor(rnd(x * 31 + y) * 3)];
+      g.fillRect(x * 150 + y % 2 * 75, y * 52, 142, 45);
+    }
+});
+const plaster = (base, stripe) => paint(1024, 512, (g) => {
+  g.fillStyle = base;
+  g.fillRect(0, 0, 1024, 512);
+  g.fillStyle = stripe;
+  for (let x = 0; x < 1024; x += 56) g.fillRect(x, 0, 18, 512);
+  for (let i = 0; i < 90; i++) g.fillRect(rnd(i) * 1024, 380 + rnd(i + 3) * 130, 3 + rnd(i + 7) * 14, 2);
+});
 
 ;// ./src/components/Box.tsx
 
@@ -86886,11 +86962,11 @@ const facade = (color, cols, rows) => paint(cols * 64, rows * 64, (g) => {
 
 
 
-const Box = ({ p, s, c = "#fff", map, ink = 0.012, ry = 0 }) => {
+const Box = ({ p, s, c = "#fff", map, ink = 0.012, ry = 0, rot, cast = true }) => {
   const geo = (0,react.useMemo)(() => new BoxGeometry(...s), [s.join()]);
   const edges = (0,react.useMemo)(() => new EdgesGeometry(geo), [geo]);
-  return /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, rotation: [0, ry, 0], children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)("mesh", { geometry: geo, castShadow: true, receiveShadow: true, children: /* @__PURE__ */ (0,jsx_runtime.jsx)("meshToonMaterial", { color: c, map, gradientMap: ramp }) }),
+  return /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, rotation: rot ?? [0, ry, 0], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("mesh", { geometry: geo, castShadow: cast, receiveShadow: true, children: /* @__PURE__ */ (0,jsx_runtime.jsx)("meshToonMaterial", { color: c, map, gradientMap: ramp }) }),
     ink > 0 && /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
       /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { children: [
         /* @__PURE__ */ (0,jsx_runtime.jsx)("boxGeometry", { args: [s[0] + ink * 2, s[1] + ink * 2, s[2] + ink * 2] }),
@@ -86900,210 +86976,50 @@ const Box = ({ p, s, c = "#fff", map, ink = 0.012, ry = 0 }) => {
     ] })
   ] });
 };
-
-;// ./src/components/CameraRig.tsx
-
-
-const CameraRig_Camera = ({ pos, aim, fov, roll }) => {
-  const camera = useThree((s) => s.camera);
-  camera.position.set(...pos);
-  camera.lookAt(...aim);
-  camera.rotateZ(roll);
-  camera.fov = fov;
-  camera.updateProjectionMatrix();
-  return null;
-};
-
-;// ./src/components/Character.tsx
-
-
-
-
-
-const draw = (g, c) => {
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  g.clearRect(0, 0, 1024, 1024);
-  g.setTransform(115, 0, 0, 115, 512, 478);
-  g.rotate(c.rot ?? 0);
-  g.lineCap = g.lineJoin = "round";
-  const line = (pts, w, col = INK) => {
-    g.strokeStyle = col;
-    g.lineWidth = w;
-    g.beginPath();
-    g.moveTo(...pts[0]);
-    if (pts.length === 3) g.quadraticCurveTo(...pts[1], ...pts[2]);
-    else pts.slice(1).forEach((p) => g.lineTo(...p));
-    g.stroke();
-  };
-  const el = (x, y, rx, ry, col, a0 = 0, a1 = Math.PI * 2) => {
-    g.fillStyle = col;
-    g.beginPath();
-    g.ellipse(x, y, rx, ry, 0, a0, a1);
-    g.fill();
-  };
-  const poly = (pts, col, w = 0.05) => {
-    g.fillStyle = col;
-    g.beginPath();
-    g.moveTo(...pts[0]);
-    pts.slice(1).forEach((p) => g.lineTo(...p));
-    g.closePath();
-    g.fill();
-    if (w) {
-      g.strokeStyle = INK;
-      g.lineWidth = w;
-      g.stroke();
-    }
-  };
-  const back = c.view === "back";
-  for (const s of [-1, 1]) {
-    const swing = c.pose === "walk" ? Math.sin((c.phase ?? 0) + (s > 0 ? 0 : Math.PI)) : 0;
-    const sit = c.pose === "sit";
-    const foot = sit ? [s * 0.75, 4.6] : [s * 0.45 + swing * 0.5, 4.6 - Math.max(swing, 0) * 0.3];
-    const knee = sit ? [s * 0.95, 3.2] : [s * 0.4 + swing * 0.25, 3.7];
-    line([[s * 0.28, 2.85], knee, foot], 0.14);
-    line([foot, [foot[0] + s * 0.32, foot[1] + 0.03]], 0.24);
-    line([[foot[0], foot[1] + 0.14], [foot[0] + s * 0.35, foot[1] + 0.16]], 0.07, "#f2a33a");
-  }
-  const arm = (s, up = 0) => {
-    const hand = [s * mix(1.1, 1.35, up), mix(3.05, 1.6, up)];
-    line([[s * 0.43, 1.47], [s * 1.02, mix(2.1, 2.2, up)], hand], 0.125);
-    el(hand[0], hand[1], 0.15, 0.15, INK);
-  };
-  arm(-1);
-  poly([[-0.36, 1.15], [-0.61, 1.6], [-0.72, 2.4], [-0.59, 2.97], [0, 3.07], [0.59, 2.97], [0.72, 2.4], [0.61, 1.6], [0.36, 1.15]], "#1f5c63");
-  poly([[0.18, 1.25], [0.61, 1.6], [0.72, 2.4], [0.59, 2.97], [0.22, 3.02]], "#17474d", 0);
-  if (!back) {
-    line([[0, 1.5], [0, 2.85]], 0.035);
-    el(0, 1.8, 0.09, 0.09, "#f2a33a");
-  } else line([[-0.43, 1.75], [0, 2.05], [0.43, 1.75]], 0.05);
-  arm(1, c.door ?? 0);
-  line([[-0.4, 1.17], [0, 1.39], [0.4, 1.17]], 0.23);
-  line([[-0.4, 1.17], [0, 1.39], [0.4, 1.17]], 0.15, "#f2a33a");
-  el(0, 0.03, 1.09, 1.05, INK);
-  el(0, 0, 1, 0.95, "#f0bcaa");
-  el(-0.07, -0.05, 0.92, 0.89, "#ffe0c0");
-  const hair = "#3d2a30";
-  const t = c.turn ?? 0;
-  if (back) el(0, -0.08, 1, 0.9, hair);
-  else {
-    el(0, -0.02, 1.02, 0.97, hair, Math.PI * 1.06, Math.PI * 1.94);
-    poly([[-0.98, -0.2], [-0.9, -0.62], [-0.4, -0.95], [0.3, -0.96], [0.82, -0.66], [0.99, -0.2], [0.62, -0.5], [t * 0.4, -0.44], [-0.55, -0.55]], hair, 0.028);
-    const mood = c.mood ?? "neutral";
-    const eye = c.eye ?? 1;
-    const wide = mood === "worried" || mood === "surprised" || mood === "confused";
-    for (const s of [-1, 1]) {
-      const x = t * 0.5 + s * 0.27;
-      if (eye < 0.15) line([[x - 0.17, 0.05], [x, 0.1], [x + 0.17, 0.05]], 0.06);
-      else if (wide) {
-        const r = mood === "surprised" ? 0.21 : 0.17;
-        el(x, 0.05, r + 0.04, (r + 0.04) * eye, INK);
-        el(x, 0.05, r, r * eye, "#fff");
-        el(x + t * 0.06, 0.05, 0.045, 0.045, INK);
-      } else {
-        el(x, 0.05, 0.14, 0.16 * eye, INK, 0, Math.PI);
-        line([[x - 0.18, 0.05], [x + 0.18, 0.05]], 0.06);
+const Cyl = ({ p, r, r2, h, c = "#fff", ink = 0.012, rot, cast = true, seg = 20 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, rotation: rot ?? [0, 0, 0], children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { castShadow: cast, receiveShadow: true, children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("cylinderGeometry", { args: [r2 ?? r, r, h, seg] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("meshToonMaterial", { color: c, gradientMap: ramp })
+  ] }),
+  ink > 0 && /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("cylinderGeometry", { args: [(r2 ?? r) + ink, r + ink, h + ink * 2, seg] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: INK, side: BackSide })
+  ] })
+] });
+const Ball = ({ p, r, s = [1, 1, 1], c = "#fff", ink = 0.012, rot, cast = true }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, scale: s, rotation: rot ?? [0, 0, 0], children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { castShadow: cast, receiveShadow: true, children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("sphereGeometry", { args: [r, 18, 12] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("meshToonMaterial", { color: c, gradientMap: ramp })
+  ] }),
+  ink > 0 && /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("sphereGeometry", { args: [r + ink, 18, 12] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: INK, side: BackSide })
+  ] })
+] });
+const Decal = ({ p, w, h, text, bg = "#f4ead6", fg = INK, glow, rot = [0, 0, 0], lines = 0 }) => {
+  const map = (0,react.useMemo)(
+    () => paint(512, Math.max(32, Math.round(512 * h / w)), (g) => {
+      const H = Math.max(32, Math.round(512 * h / w));
+      g.fillStyle = bg;
+      g.fillRect(0, 0, 512, H);
+      g.fillStyle = fg;
+      for (let i = 0; i < lines; i++) g.fillRect(40, (i + 0.7) * H / (lines + 0.6), 260 + i * 97 % 170, H * 0.035);
+      if (text) {
+        const rows = text.split("|");
+        const size = Math.min(H / (rows.length + 0.6), 900 / Math.max(...rows.map((r) => r.length)));
+        g.font = `bold ${Math.round(size)}px Arial`;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        rows.forEach((r, i) => g.fillText(r, 256, H / 2 + (i - (rows.length - 1) / 2) * size * 1.1));
       }
-      const inner = x - s * 0.17;
-      const outer = x + s * 0.17;
-      const [yo, yi] = mood === "determined" ? [-0.42, -0.2] : mood === "worried" ? [-0.24, -0.48] : mood === "surprised" ? [-0.46, -0.5] : mood === "confused" && s > 0 ? [-0.52, -0.46] : [-0.3, -0.3];
-      line([[outer, yo], [inner, yi]], 0.1);
-    }
-    const m = t * 0.55;
-    if (mood === "surprised") el(m, 0.55, 0.12, 0.16, "#54212a");
-    else if (mood === "worried") line([[m - 0.15, 0.58], [m, 0.47], [m + 0.15, 0.58]], 0.06);
-    else if (mood === "smile") line([[m - 0.17, 0.48], [m, 0.62], [m + 0.19, 0.45]], 0.06);
-    else line([[m - 0.1, 0.52], [m + 0.1, 0.52]], 0.06);
-  }
-  line([[0, -0.92], [-0.02, -1.5], [0.36, -1.46]], 0.15, hair);
-  line([[0.36, -1.46], [0.56, -1.38], [0.42, -1.16]], 0.13, hair);
-};
-const Person = ({ root, look, cam, tip = 0 }) => {
-  const { canvas, tex } = (0,react.useMemo)(() => {
-    const canvas2 = document.createElement("canvas");
-    canvas2.width = canvas2.height = 1024;
-    const tex2 = new CanvasTexture(canvas2);
-    tex2.colorSpace = SRGBColorSpace;
-    return { canvas: canvas2, tex: tex2 };
-  }, []);
-  draw(canvas.getContext("2d"), look);
-  tex.needsUpdate = true;
-  const yaw = Math.atan2(cam[0] - root[0], cam[2] - root[2]);
-  return /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: root, rotation: new Euler(-tip, yaw, 0, "YXZ"), children: /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { position: [0, 1.2, 0], castShadow: true, children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)("planeGeometry", { args: [2.4, 2.4] }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { map: tex, alphaTest: 0.5, side: DoubleSide })
-  ] }) });
-};
-
-;// ./src/components/Lighting.tsx
-
-
-
-
-const Sun = ({ power, color = "#ffc978" }) => {
-  const target = (0,react.useMemo)(() => {
-    const o = new Object3D();
-    o.position.set(0, 0, -10);
-    return o;
-  }, []);
-  return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)("primitive", { object: target }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(
-      "directionalLight",
-      {
-        position: [9, 30, -28],
-        target,
-        color,
-        intensity: power,
-        castShadow: true,
-        "shadow-mapSize": [4096, 4096],
-        "shadow-bias": -4e-4,
-        "shadow-normalBias": 0.02,
-        "shadow-camera-left": -35,
-        "shadow-camera-right": 35,
-        "shadow-camera-top": 35,
-        "shadow-camera-bottom": -35,
-        "shadow-camera-near": 1,
-        "shadow-camera-far": 100
-      }
-    )
+    }),
+    [text, bg, fg, w, h, lines]
+  );
+  return /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { position: p, rotation: rot, children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("planeGeometry", { args: [w, h] }),
+    glow ? /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { map }) : /* @__PURE__ */ (0,jsx_runtime.jsx)("meshToonMaterial", { map, gradientMap: ramp })
   ] });
 };
-
-;// ./src/environments/Bedroom.tsx
-
-
-
-
-const Room = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.1, 0.9], s: [7, 0.2, 8], map: floorTex, ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.3, 0.9], s: [7, 0.2, 8], c: "#f4ead6", ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-3.4, 1.6, 0.9], s: [0.2, 3.2, 8], map: wallTex, ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.4, 1.6, 0.9], s: [0.2, 3.2, 8], map: wallTex, ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.95, 1.6, -3.1], s: [2.7, 3.2, 0.2], map: wallTex, ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.65, 1.6, -3.1], s: [1.3, 3.2, 0.2], map: wallTex, ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 0.4, -3.1], s: [2.6, 0.8, 0.2], map: wallTex, ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 2.95, -3.1], s: [2.6, 0.5, 0.2], map: wallTex, ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 0.78, -2.95], s: [2.8, 0.08, 0.2], c: "#fff3dc" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 2.73, -3], s: [2.8, 0.08, 0.1], c: "#fff3dc" }),
-  [-0.64, 0.7, 2.04].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.75, -3], s: [0.07, 1.9, 0.08], c: "#fff3dc" }, x)),
-  [-0.95, -0.82, 2.22, 2.35].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.55, -2.88], s: [0.12, 2.6, 0.08], c: "#d9604a" }, x)),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.68, 0.7, -0.2], s: [0.14, 1.4, 1.55], c: "#9a5f38" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.25, 0.3, -0.2], s: [2.75, 0.28, 1.4], c: "#9a5f38" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.25, 0.53, -0.2], s: [2.65, 0.18, 1.32], c: "#fff3dc" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.28, 0.69, -0.3], s: [0.55, 0.14, 0.8], c: "#ffffff" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.7, 0.66, -0.19], s: [1.65, 0.2, 1.42], c: "#3f8f9c" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.55, 0.68, -0.19], s: [0.16, 0.22, 1.44], c: "#fff3dc" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.17, 0.4, -0.2], s: [0.12, 0.8, 1.55], c: "#9a5f38" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.75, 0.32, -1.5], s: [0.55, 0.64, 0.55], c: "#9a5f38" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.65, 0.76, -1.38], s: [0.22, 0.22, 0.12], c: "#c8483c" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.85, 0.92, -1.62], s: [0.05, 0.55, 0.05], c: "#3b3440" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.85, 1.3, -1.62], s: [0.36, 0.28, 0.36], c: "#f2d08a" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.1, 0.01, -1.7], s: [2.4, 0.02, 1.4], c: "#b9564a" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.05, 1.95, -2.97], s: [0.85, 0.7, 0.05], c: "#4fa3a0" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.05, 1.95, -2.93], s: [0.35, 0.3, 0.02], c: "#e0a53a" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.8, 0.55, -1.9], s: [0.8, 1.1, 1.1], c: "#9a5f38" }),
-  [0.25, 0.58, 0.91].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.38, y, -1.9], s: [0.05, 0.24, 0.9], c: "#e0a53a" }, y))
-] });
 
 ;// ./src/environments/City.tsx
 
@@ -87147,41 +87063,1080 @@ const City = () => {
   ] });
 };
 
-;// ./src/environments/StreetProps.tsx
+;// ./src/environments/props.tsx
 
 
 
-const TrafficLight = ({ p, red }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.8, 0], s: [0.16, 3.6, 0.16], c: "#4a4654" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 4, 0], s: [0.5, 1.1, 0.4], c: "#3b3440" }),
-  [[4.3, red ? "#ff4a38" : "#5a2a2a"], [3.7, red ? "#1f4a34" : "#4dff9a"]].map(([y, col]) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { position: [0, y, 0.22], children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)("circleGeometry", { args: [0.16, 20] }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: col, toneMapped: false })
-  ] }, y))
+
+const G = ({ p, ry = 0, children }) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: p, rotation: [0, ry, 0], children });
+const WOOD = "#9a6840";
+const DARK = "#3b3440";
+const CREAM = "#f6ecd8";
+const BOOKS = ["#c8483c", "#4fa3a0", "#e0a53a", "#8a6fa8", "#5f7fb5", "#d98a6a"];
+const Books = ({ p, ry, n = 8, seed = 1 }) => /* @__PURE__ */ (0,jsx_runtime.jsx)(G, { p, ry, children: Array.from({ length: n }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [(i - n / 2) * 0.075, 0.14 + rnd(seed + i) * 0.03, 0], s: [0.06, 0.28 + rnd(seed + i) * 0.07, 0.2], c: BOOKS[(i + seed) % 6], rot: [0, 0, i === n - 1 ? 0.22 : 0], ink: 8e-3 }, i)) });
+const Frame = ({ p, ry, w = 0.6, h = 0.45, c = "#4fa3a0" }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0], s: [w, h, 0.04], c: WOOD }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0.025], s: [w - 0.1, h - 0.1, 0.01], c, ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [w * 0.17, h * 0.1, 0.03], r: h * 0.12, s: [1, 1, 0.1], c: "#ffd98a", ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -h * 0.22, 0.033], s: [w - 0.12, h * 0.16, 0.01], c: "#6da34a", ink: 0 })
 ] });
-const Props = ({ red, porch, rooftop = false }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-  Array.from({ length: 7 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.3 + i, 0.02, -15], s: [0.55, 0.03, 2.4], c: "#f4ead6", ink: 0 }, i)),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(TrafficLight, { p: [4.1, 0, -17], red }),
-  [-9, -15, -21].map((z, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [-4.6, 0.2, z], children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.2, 0], s: [1.6, 2.4, 3.6], c: ["#eadcc2", "#7fa9b8", "#e6c27a"][i], ink: 0.03 }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.6, 0], s: [2, 0.4, 4], c: "#9c5a4a", ink: 0.03 }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.82, 0.8, 0.6], s: [0.06, 1.6, 0.8], c: "#4a3a44" }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.83, 1.4, -0.8], s: [0.05, 0.8, 0.9], c: porch && i === 1 ? "#ffe08a" : "#5a7ba6" })
-  ] }, z)),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.6, 0.95, -11], s: [1, 0.07, 0.8], c: "#9a5f38" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.6, 0.55, -11], s: [0.1, 0.75, 0.1], c: "#3b3440" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.35, 1.08, -11.1], s: [0.16, 0.2, 0.16], c: "#f4ead6" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.75, 1, -10.9], s: [0.22, 0.03, 0.4], c: "#3b3440", ry: 0.3 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.75, 1.021, -10.9], s: [0.18, 0.01, 0.34], c: "#cfe6f2", ink: 0, ry: 0.3 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.6, 0.45, -13], s: [0.4, 0.9, 0.4], c: "#c8483c" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.2, 1.3, -23], s: [2.2, 2, 4.6], c: "#f4f0e6", ink: 0.05 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.2, 1.2, -23], s: [2.25, 0.35, 4.65], c: "#c8483c", ink: 0 }),
-  rooftop ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 7, -8], s: [7, 14, 5], c: "#d8735a", ink: 0.05 }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 14.3, -10.4], s: [7, 0.6, 0.2], c: "#f4ead6" }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.8, 15, -7], s: [1.2, 1.8, 1.2], c: "#9c5a4a" })
+const props_Clock = ({ p, ry, r = 0.24, text }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0, 0], r, h: 0.06, c: "#c8483c", rot: [Math.PI / 2, 0, 0] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0, 0.035], r: r * 0.82, h: 0.01, c: "#fffaf0", rot: [Math.PI / 2, 0, 0], ink: 0 }),
+  text ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [0, 0, 0.045], w: r * 1.3, h: r * 0.6, text, glow: true }) : /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, r * 0.28, 0.046], s: [0.022, r * 0.6, 8e-3], c: DARK, ink: 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [r * 0.2, 0, 0.047], s: [r * 0.42, 0.028, 8e-3], c: DARK, ink: 0 })
+  ] })
+] });
+const Plant = ({ p, ry, h = 0.6, t = 0, wilt = 0 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.14, 0], r: 0.12, r2: 0.17, h: 0.28, c: "#c4694a" }),
+  Array.from({ length: 7 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [(rnd(i) - 0.5) * 0.34 + Math.sin(t * 1.3 + i) * 0.012, 0.32 + rnd(i + 2) * h * (1 - wilt * 0.35), (rnd(i + 4) - 0.5) * 0.26], r: 0.09 + rnd(i + 6) * 0.05, s: [1, 1.35, 0.5], c: wilt > 0 && i % 2 ? "#a89a4a" : i % 2 ? "#5f9446" : "#78ad56", rot: [0, 0, (rnd(i + 8) - 0.5) * 1.4], ink: 8e-3 }, i))
+] });
+const TableLamp = ({ p, on }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.03, 0], r: 0.12, h: 0.06, c: DARK }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.25, 0], r: 0.025, h: 0.4, c: DARK }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.52, 0], r: 0.23, r2: 0.14, h: 0.26, c: on ? "#ffdf8f" : "#cdb98f" }),
+  on ? /* @__PURE__ */ (0,jsx_runtime.jsx)("pointLight", { position: [0, 0.5, 0.1], color: "#ffb45a", intensity: 3, distance: 6 }) : null
+] });
+const Table = ({ p, ry, w = 1.3, d = 0.75, h = 0.74, c = WOOD }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, h, 0], s: [w, 0.07, d], c }),
+  [-1, 1].map((x) => [-1, 1].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x * (w / 2 - 0.07), h / 2, z * (d / 2 - 0.07)], s: [0.07, h, 0.07], c }, `${x}${z}`)))
+] });
+const Chair = ({ p, ry, c = "#4fa3a0" }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.45, 0], s: [0.48, 0.07, 0.46], c }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.82, -0.21], s: [0.48, 0.55, 0.05], c }),
+  [-1, 1].map((x) => [-1, 1].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x * 0.19, 0.22, z * 0.18], s: [0.05, 0.44, 0.05], c: WOOD }, `${x}${z}`)))
+] });
+const Cabinet = ({ p, ry, w = 1, h = 1, d = 0.5, rows = 3, c = WOOD, open }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, h / 2, 0], s: [w, h, d], c }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, h + 0.03, 0], s: [w + 0.08, 0.06, d + 0.06], c: "#c8905c" }),
+  Array.from({ length: rows }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [0, (i + 0.5) * h / rows, d / 2 + 0.015 + (open && i === rows - 1 ? 0.22 : 0)], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0], s: [w - 0.1, h / rows - 0.06, 0.03], c: "#b47c4e" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.02, 0.03], s: [0.18, 0.035, 0.03], c: DARK, ink: 0 })
+  ] }, i))
+] });
+const WallBits = ({ p }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.2, 0], s: [0.14, 0.14, 0.02], c: CREAM, ink: 6e-3 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.2, 0.015], s: [0.03, 0.07, 0.015], c: DARK, ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.6, 0.32, 0], s: [0.16, 0.11, 0.02], c: CREAM, ink: 6e-3 }),
+  [-1, 1].map((s) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.6 + s * 0.03, 0.32, 0.015], s: [0.018, 0.04, 0.01], c: DARK, ink: 0 }, s))
+] });
+const Door = ({ p, ry, open = 0, c = "#7a9a8a" }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  [-0.55, 0.55].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.1, 0], s: [0.1, 2.2, 0.16], c: CREAM }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.25, 0], s: [1.2, 0.12, 0.16], c: CREAM }),
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [-0.5, 0, 0], rotation: [0, open * 1.6, 0], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.5, 1.08, 0], s: [1, 2.16, 0.06], c }),
+    [1.55, 0.65].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.5, y, 0.04], s: [0.66, 0.6, 0.02], c }, y)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [0.87, 1.05, 0.09], r: 0.045, c: "#f2c44a" })
+  ] })
+] });
+const Curtain = ({ p, ry, w = 0.5, h = 2.3, t, c = "#d9604a" }) => /* @__PURE__ */ (0,jsx_runtime.jsx)(G, { p, ry, children: Array.from({ length: 5 }, (_, i) => {
+  const sway = Math.sin(t * 1.4 + i * 0.7) * 0.035;
+  return /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [(i - 2) * (w / 5), 0, i % 2 * 0.05], children: [0, 1, 2].map((k) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [sway * k, -(k * h) / 3 - h / 6, sway * k], s: [w / 5 + 0.01, h / 3 + 0.02, 0.05], c, ink: 7e-3 }, k)) }, i);
+}) });
+const Window = ({ p, ry, w = 1.8, h = 1.4, sky = "#a9d4ee", t = 0, curtains = true, city = true }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0], s: [w, h, 0.03], c: sky, ink: 0, cast: false }),
+  city ? Array.from({ length: 6 }, (_, i) => {
+    const bh = h * (0.25 + rnd(i + 3) * 0.4);
+    return /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-w / 2 + (i + 0.5) * w / 6, -h / 2 + bh / 2, 0.025], s: [w / 6 - 0.02, bh, 0.01], c: ["#c98a78", "#8fa0b4", "#d9bd8a"][i % 3], ink: 6e-3, cast: false }, i);
+  }) : null,
+  [-w / 2, 0, w / 2].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0, 0.05], s: [0.07, h + 0.07, 0.06], c: CREAM }, x)),
+  [-h / 2, h / 2].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, y, 0.05], s: [w + 0.07, 0.07, 0.06], c: CREAM }, y)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -h / 2 - 0.08, 0.12], s: [w + 0.3, 0.07, 0.22], c: CREAM }),
+  curtains ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, h / 2 + 0.2, 0.16], s: [w + 0.8, 0.04, 0.04], c: WOOD }),
+    [-1, 1].map((s) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Curtain, { p: [s * (w / 2 + 0.15), h / 2 + 0.18, 0.17], w: 0.42, h: h + 0.55, t: t + s }, s))
   ] }) : null
 ] });
+const Sofa = ({ p, ry, c = "#b9564a" }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.25, 0], s: [2.1, 0.3, 0.85], c }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.75, -0.34], s: [2.1, 0.75, 0.2], c }),
+  [-1.13, 1.13].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.45, 0], s: [0.22, 0.6, 0.9], c }, x)),
+  [-0.52, 0.52].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.46, 0.04], s: [0.98, 0.14, 0.72], c: "#c9685a" }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.72, 0.72, -0.14], s: [0.45, 0.4, 0.14], c: "#e0a53a", rot: [-0.2, 0, 0.18] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.6, 0.57, 0.1], s: [0.75, 0.04, 0.7], c: "#8fb8a8", rot: [0, 0.3, 0.05] })
+] });
+const Mug = ({ p, c = CREAM, steam }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.065, 0], r: 0.06, h: 0.13, c, ink: 7e-3 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.075, 0.065, 0], s: [0.035, 0.07, 0.02], c, ink: 6e-3 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.132, 0], r: 0.048, h: 4e-3, c: "#6e4632", ink: 0 }),
+  steam !== void 0 ? [0, 1, 2].map((i) => {
+    const y = (steam * 0.25 + i / 3) % 1;
+    return /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [Math.sin(y * 7 + i) * 0.03, 0.18 + y * 0.28, 0], r: 0.018 * (1 - y) + 6e-3, c: "#ffffff", ink: 0, cast: false }, i);
+  }) : null
+] });
+const Phone = ({ p, text = "No reply", on = true, flat = true }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, rotation: [flat ? -Math.PI / 2 : 0, 0, flat ? 0.3 : 0], children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0], s: [0.18, 0.34, 0.025], c: "#2d2a36" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [0, 0, 0.015], w: 0.155, h: 0.29, text: on ? text : "", bg: on ? "#cfe9f7" : "#1b1922", glow: true })
+] });
+const Bottle = ({ p, full = 1 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.17, 0], r: 0.09, h: 0.34, c: "#bfe0ee" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.02 + 0.14 * full, 0], r: 0.093, h: 0.28 * full, c: "#6db4dc", ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.375, 0], r: 0.035, h: 0.06, c: "#3f6fb0" })
+] });
+const Can = ({ p, c = "#c8483c" }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.085, 0], r: 0.065, h: 0.17, c: "#b8bcc6", ink: 7e-3 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.085, 0], r: 0.067, h: 0.1, c, ink: 0 })
+] });
+const Candle = ({ p, lit = true, frame }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.015, 0], r: 0.09, h: 0.03, c: "#8a7050" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.14, 0], r: 0.04, h: 0.22, c: "#fff3dc" }),
+  lit ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { position: [0, 0.31 + Math.sin(frame * 0.6) * 4e-3, 0], scale: [1, 1.7 + Math.sin(frame * 0.9) * 0.2 + Math.sin(frame * 2.3) * 0.1, 1], children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("sphereGeometry", { args: [0.03, 10, 8] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: "#ffc24a" })
+    ] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("pointLight", { position: [0, 0.42, 0.15], color: "#ff9c3a", intensity: 2.6 + Math.sin(frame * 0.8) * 0.3, distance: 6 })
+  ] }) : null
+] });
+const Pack = ({ p, ry, c = "#7a5a44" }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.27, 0], s: [0.46, 0.54, 0.26], c }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.18, 0.16], s: [0.34, 0.26, 0.08], c: "#8d6c52" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.6, 0], r: 0.11, h: 0.5, c: "#4f8a78", rot: [0, 0, Math.PI / 2] }),
+  [-0.13, 0.13].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.33, 0.135], s: [0.04, 0.4, 0.02], c: DARK, ink: 0 }, x))
+] });
+const Crate = ({ p, ry, s = 0.5 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, s * 0.35, 0], s: [s, s * 0.7, s * 0.75], c: "#b98a58" }),
+  [0.12, 0.35, 0.58].map((k) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, s * k, s * 0.385], s: [s * 1.02, s * 0.12, 0.02], c: "#a2764a", ink: 6e-3 }, k))
+] });
+const Radio = ({ p, ry, on, frame = 0 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.14, 0], s: [0.46, 0.28, 0.16], c: "#c8483c" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [-0.11, 0.14, 0.09], r: 0.09, h: 0.02, c: DARK, rot: [Math.PI / 2, 0, 0] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.1, 0.19, 0.085], s: [0.17, 0.07, 0.01], c: on ? "#ffe08a" : "#8d8794", ink: 6e-3 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.1 + (on ? Math.sin(frame * 0.09) * 0.06 : 0), 0.19, 0.095], s: [8e-3, 0.065, 5e-3], c: "#c8483c", ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [0.11, 0.07, 0.09], r: 0.03, c: CREAM }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.2, 0.48, 0], s: [0.012, 0.5, 0.012], c: "#b8bcc6", rot: [0, 0, -0.3], ink: 5e-3 })
+] });
+const Litter = ({ n, area: [x0, x1, z0, z1], t = 0, y = 0.02, seed = 3 }) => /* @__PURE__ */ (0,jsx_runtime.jsx)(jsx_runtime.Fragment, { children: Array.from({ length: n }, (_, i) => {
+  const wind = i % 4 === 0 ? t * (0.15 + rnd(i) * 0.2) % 1.5 : 0;
+  return /* @__PURE__ */ (0,jsx_runtime.jsx)(
+    Box,
+    {
+      p: [x0 + rnd(seed + i) * (x1 - x0) + wind, y + (wind ? Math.abs(Math.sin(t * 3 + i)) * 0.05 : 0), z0 + rnd(seed + i + 40) * (z1 - z0)],
+      s: [0.09 + rnd(i + 9) * 0.14, 0.012, 0.07 + rnd(i + 19) * 0.1],
+      c: ["#f4ead6", "#d9604a", "#e0a53a", "#8fb8c8", "#b8a07a"][i % 5],
+      rot: [0, rnd(i + 77) * 6 + wind * 3, 0],
+      ink: 5e-3,
+      cast: false
+    },
+    i
+  );
+}) });
+const Dust = ({ p, t, n = 22 }) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: p, children: Array.from({ length: n }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [(rnd(i) - 0.5) * 2 + Math.sin(t * 0.3 + i) * 0.1, (rnd(i + 30) * 1.8 + t * 0.03 * (1 + rnd(i))) % 1.8, (rnd(i + 60) - 0.5) * 1.2], r: 6e-3, c: "#fff6d8", ink: 0, cast: false }, i)) });
+const Shaft = ({ p, w = 1.2, o = 0.1 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { position: p, rotation: [0, 0, 0.55], children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)("planeGeometry", { args: [w, 3.4] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: "#ffe6a8", transparent: true, opacity: o, depthWrite: false })
+] });
+
+;// ./src/environments/streetkit.tsx
+/* unused harmony import specifier */ var streetkit_jsx;
+/* unused harmony import specifier */ var streetkit_Box;
+/* unused harmony import specifier */ var streetkit_rnd;
+
+
+
+
+const streetkit_G = ({ p, ry = 0, children }) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: p, rotation: [0, ry, 0], children });
+const streetkit_DARK = "#3b3440";
+const Car = ({ p, ry, c = "#cf4b3f", door = 0, dirty, lights }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(streetkit_G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.62, 0], s: [1.75, 0.5, 3.9], c, ink: 0.03 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.95, 1.4], s: [1.65, 0.18, 1], c, ink: 0.025 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.22, -0.25], s: [1.6, 0.55, 2], c: "#8fc3d8", ink: 0.025 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.55, -0.3], s: [1.66, 0.14, 1.8], c, ink: 0.025 }),
+  [-1.22, 0.02, 0.72].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.22, z], s: [1.63, 0.56, 0.09], c, ink: 0.01 }, z)),
+  [-0.88, 0.88].map((x) => [-1.25, 1.3].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x, 0.38, z], r: 0.38, h: 0.24, c: streetkit_DARK, rot: [0, 0, Math.PI / 2], ink: 0.025 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x * 1.15, 0.38, z], r: 0.17, h: 0.03, c: "#c6c9d2", rot: [0, 0, Math.PI / 2], ink: 0 })
+  ] }, `${x}${z}`))),
+  [-0.6, 0.6].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.72, 1.97], s: [0.36, 0.17, 0.04], c: lights ? "#fff3b0" : "#e8e4d8" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.72, -1.97], s: [0.3, 0.14, 0.04], c: "#b03a34" })
+  ] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.45, 1.97], s: [1.6, 0.13, 0.1], c: "#8d909c" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [0.9, 0, 0.7], rotation: [0, door * 1.1, 0], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.75, -0.55], s: [0.07, 0.75, 1.05], c, ink: 0.02 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.045, 0.92, -0.9], s: [0.03, 0.05, 0.16], c: streetkit_DARK, ink: 0 })
+  ] }),
+  dirty ? [0, 1, 2, 3, 4, 5].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [(rnd(i) - 0.5) * 1.2, 1.63, (rnd(i + 5) - 0.5) * 1.4 - 0.3], s: [0.16, 0.02, 0.12], c: "#a8843c", rot: [0, i, 0], ink: 8e-3 }, i)) : null
+] });
+const Bicycle = ({ p, ry, fallen, c = "#3f86b0" }) => /* @__PURE__ */ (0,jsx_runtime.jsx)(streetkit_G, { p, ry, children: /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { rotation: [fallen ? 1.35 : 0, 0, 0], children: [
+  [-0.55, 0.55].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0.34, 0], children: [
+    Array.from({ length: 14 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [Math.cos(i * 0.449) * 0.32, Math.sin(i * 0.449) * 0.32, 0], s: [0.05, 0.155, 0.05], c: streetkit_DARK, rot: [0, 0, i * 0.449], ink: 0 }, i)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0], s: [0.6, 0.012, 0.012], c: "#b8bcc6", ink: 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0], s: [0.012, 0.6, 0.012], c: "#b8bcc6", ink: 0 })
+  ] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.25, 0.52, 0], s: [0.04, 0.52, 0.04], c, rot: [0, 0, -0.75] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.1, 0.63, 0], s: [0.65, 0.04, 0.04], c }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.45, 0.55, 0], s: [0.04, 0.55, 0.04], c, rot: [0, 0, 0.35] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.15, 0.45, 0], s: [0.04, 0.45, 0.04], c, rot: [0, 0, 0.3] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.24, 0.72, 0], s: [0.2, 0.05, 0.08], c: streetkit_DARK }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.36, 0.86, 0], s: [0.05, 0.05, 0.34], c: streetkit_DARK })
+] }) });
+const Moto = ({ p, ry }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(streetkit_G, { p, ry, children: [
+  [-0.55, 0.55].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x, 0.3, 0], r: 0.3, h: 0.14, c: streetkit_DARK, rot: [Math.PI / 2, 0, 0] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.55, 0], s: [0.9, 0.3, 0.3], c: "#e0a53a" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.2, 0.75, 0], s: [0.55, 0.12, 0.24], c: streetkit_DARK }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.5, 0.68, 0], s: [0.1, 0.7, 0.14], c: "#8d909c", rot: [0, 0, 0.35] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.38, 1.02, 0], s: [0.07, 0.06, 0.55], c: streetkit_DARK })
+] });
+const StreetLamp = ({ p, ry, on }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(streetkit_G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 2.2, 0], r: 0.08, r2: 0.05, h: 4.4, c: "#4a4654" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.35, 4.4, 0], s: [0.8, 0.07, 0.07], c: "#4a4654" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.75, 4.32, 0], s: [0.34, 0.14, 0.2], c: on ? "#ffe9a8" : "#8d8794" })
+] });
+const TrafficLight = ({ p, ry, phase }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(streetkit_G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 1.8, 0], r: 0.08, h: 3.6, c: "#4a4654" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.95, 0], s: [0.46, 1.25, 0.34], c: streetkit_DARK, ink: 0.03 }),
+  ["red", "amber", "green"].map((col, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [0, 4.34 - i * 0.39, 0.18], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("circleGeometry", { args: [0.15, 20] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: phase === col ? ["#ff4a38", "#ffc23a", "#45f08c"][i] : ["#57292c", "#5a4a28", "#234536"][i] })
+    ] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.18, 0.06], s: [0.36, 0.035, 0.14], c: streetkit_DARK, ink: 0 })
+  ] }, col))
+] });
+const Tree = ({ p, ry, t = 0, s = 1, bare = 0 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, rotation: [0, ry ?? 0, 0], scale: [s, s, s], children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 1, 0], r: 0.17, r2: 0.11, h: 2, c: "#8a5c3c" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.25, 1.75, 0], s: [0.09, 0.8, 0.09], c: "#8a5c3c", rot: [0, 0, -0.7] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [Math.sin(t * 1.1 + p[0]) * 0.07, 0, 0], children: [[0, 2.75, 0, 0.85], [0.65, 2.35, 0.2, 0.6], [-0.65, 2.4, -0.1, 0.65], [0.1, 3.3, 0.1, 0.55]].map(([x, y, z, r], i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x + Math.sin(t * 1.7 + i) * 0.025, y, z], r: r * (1 - bare * 0.12), c: bare > 1 && i % 2 ? "#b89a48" : ["#6da34a", "#7fb458", "#5f9040", "#86ba5c"][i], ink: 0.03 }, i)) })
+] });
+const Bush = ({ p, s = 1 }) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: p, scale: [s, s, s], children: [[0, 0.3, 0.34], [0.3, 0.22, 0.26], [-0.3, 0.2, 0.25]].map(([x, y, r], i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x, y, 0], r, c: i ? "#6d9c4a" : "#7cae55", ink: 0.02 }, i)) });
+const Bench = ({ p, ry }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(streetkit_G, { p, ry, children: [
+  [0.46, 0.75, 0.95].map((y, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, y, i ? -0.24 : 0], s: [1.8, i ? 0.14 : 0.08, i ? 0.05 : 0.45], c: "#b47c4e" }, y)),
+  [-0.8, 0.8].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.23, 0], s: [0.09, 0.46, 0.45], c: streetkit_DARK }, x)),
+  [-0.8, 0.8].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.73, -0.26], s: [0.07, 0.56, 0.06], c: streetkit_DARK }, x))
+] });
+const Bin = ({ p, ry, tipped }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(streetkit_G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [0, tipped ? 0.28 : 0, 0], rotation: [0, 0, tipped ? Math.PI / 2 : 0], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, tipped ? 0 : 0.45, 0], r: 0.24, r2: 0.28, h: 0.9, c: "#4f8a68" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, tipped ? 0.5 : 0.93, 0], r: 0.31, h: 0.08, c: "#3f6f54" })
+  ] }),
+  tipped ? [0, 1, 2, 3, 4].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [-0.6 - rnd(i) * 0.6, 0.08, (rnd(i + 2) - 0.5) * 0.7], r: 0.09, s: [1.3, 0.7, 1], c: ["#f4ead6", "#d9604a", "#8fb8c8"][i % 3] }, i)) : null
+] });
+const Hydrant = ({ p }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.3, 0], r: 0.16, h: 0.6, c: "#c8483c" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [0, 0.62, 0], r: 0.17, c: "#c8483c" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.4, 0], r: 0.07, h: 0.48, c: "#a83a32", rot: [0, 0, Math.PI / 2] })
+] });
+const Sign = ({ p, ry, text, h = 2.3, t = 0, c = "#3f8f5c" }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(streetkit_G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, h / 2, 0], r: 0.045, h, c: "#8d909c" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [0, h, 0], rotation: [0, 0, Math.sin(t * 2.2) * 0.025], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0], s: [1.1, 0.46, 0.05], c }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [0, 0, 0.03], w: 1.02, h: 0.39, text, bg: c, fg: "#fff8ea" })
+  ] })
+] });
+const Shopfront = ({ p, ry, name, wall = "#e6c27a", awning = "#3f8f5c", lit, shut, w = 4, t = 0 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(streetkit_G, { p, ry, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.6, -0.6], s: [w, 5.2, 1.2], c: wall, ink: 0.035 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 5.3, -0.55], s: [w + 0.2, 0.22, 1.4], c: "#f4ead6", ink: 0.03 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.85, 0.05], s: [w - 0.5, 0.6, 0.08], c: "#f4ead6" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [0, 2.85, 0.1], w: w - 0.7, h: 0.48, text: name }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-w * 0.17, 1.3, 0.02], s: [w * 0.52, 1.9, 0.04], c: shut ? "#8d909c" : lit ? "#ffe6a8" : "#6f93b4" }),
+  shut ? [0, 1, 2, 3, 4, 5, 6].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-w * 0.17, 0.5 + i * 0.27, 0.06], s: [w * 0.52, 0.03, 0.02], c: "#6e7180", ink: 0 }, i)) : /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    [0.7, 1.35].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-w * 0.17, y, 0.06], s: [w * 0.48, 0.05, 0.08], c: "#8a6248", ink: 6e-3 }, y)),
+    Array.from({ length: 8 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-w * 0.38 + i % 4 * w * 0.13, (i < 4 ? 0.73 : 1.38) + 0.13, 0.07], s: [0.18, 0.24, 0.08], c: ["#c8483c", "#4fa3a0", "#e0a53a", "#8a6fa8"][i % 4], ink: 7e-3 }, i))
+  ] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [w * 0.27, 1.15, 0.03], s: [0.85, 2.2, 0.05], c: "#4a5a78" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [w * 0.27 + 0.28, 1.1, 0.08], s: [0.05, 0.25, 0.05], c: "#f2c44a", ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-w * 0.17, 2.38, 0.42], s: [w * 0.58, 0.07, 0.8], c: awning, rot: [0.28, 0, 0] }),
+  Array.from({ length: 7 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-w * 0.44 + i * w * 0.09, 2.17 + Math.sin(t * 2 + i) * 0.012, 0.79], s: [w * 0.08, 0.18, 0.03], c: i % 2 ? "#f4ead6" : awning, ink: 8e-3 }, i)),
+  [-0.3, 0.02, 0.34].map((k) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [w * k, 4.1, 0.03], s: [w * 0.2, 1.1, 0.06], c: "#5a7ba6" }, k)),
+  [-0.3, 0.02, 0.34].map((k) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [w * k, 3.48, 0.1], s: [w * 0.24, 0.09, 0.18], c: "#f4ead6" }, k))
+] });
+const Weeds = ({ n, area: [x0, x1, z0, z1], t = 0, h = 0.2 }) => /* @__PURE__ */ (0,jsx_runtime.jsx)(jsx_runtime.Fragment, { children: Array.from({ length: n }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [x0 + rnd(i + 11) * (x1 - x0), 0, z0 + rnd(i + 71) * (z1 - z0)], rotation: [0, i, Math.sin(t * 1.8 + i) * 0.08], children: [-0.3, 0, 0.35].map((a, k) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [a * 0.2, h * (0.5 + rnd(i + k) * 0.4), 0], s: [0.035, h * (1 + rnd(i + k)), 0.012], c: k % 2 ? "#7cae55" : "#5f9040", rot: [0, 0, -a], ink: 6e-3, cast: false }, k)) }, i)) });
+const Clouds = ({ t, y = 24, z = -110, c = "#fff6ee" }) => /* @__PURE__ */ (0,jsx_runtime.jsx)(jsx_runtime.Fragment, { children: [0, 1, 2, 3, 4].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [-60 + (i * 29 + t * 0.9) % 130, y + i % 3 * 5, z], children: [[0, 0, 4], [4, -0.6, 2.8], [-4, -0.8, 3], [1.5, 1.6, 2.6]].map(([x, dy, r], k) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x, dy, 0], r, s: [1.4, 0.65, 0.4], c, ink: 0, cast: false }, k)) }, i)) });
+const Birds = ({ t, p }) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: p, children: [0, 1, 2, 3].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [(t * 1.6 + i * 1.3) % 14 - 7, Math.sin(t * 2 + i) * 0.25 + i * 0.35, -i], children: [-1, 1].map((s) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [s * 0.13, Math.sin(t * 9 + i) * 0.07, 0], s: [0.28, 0.035, 0.07], c: streetkit_DARK, rot: [0, 0, s * Math.sin(t * 9 + i) * 0.5], ink: 0, cast: false }, s)) }, i)) });
+const Rain = ({ t, p, w = 2, h = 1.6 }) => /* @__PURE__ */ streetkit_jsx("group", { position: p, children: Array.from({ length: 40 }, (_, i) => /* @__PURE__ */ streetkit_jsx(streetkit_Box, { p: [(streetkit_rnd(i) - 0.5) * w, h / 2 - (t * (1.6 + streetkit_rnd(i + 3)) + streetkit_rnd(i + 9) * h) % h, 0], s: [8e-3, 0.14, 8e-3], c: "#dceaff", ink: 0, cast: false }, i)) });
+
+;// ./src/environments/exteriors.tsx
+
+
+
+
+
+
+
+
+const light = (powered, t) => powered ? t % 9 < 4 ? "red" : t % 9 < 8 ? "green" : "amber" : "off";
+const Street = ({ t, decay, powered, day, fx }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.5, -40], s: [9.6, 1, 110], map: asphaltTex, ink: 0 }),
+  [-7.3, 7.3].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, -0.42, -40], s: [5, 1, 110], c: "#cfc0ae", ink: 0 }, x)),
+  [-4.8, 4.8].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.09, -40], s: [0.22, 0.14, 110], c: "#e8ddca" }, x)),
+  Array.from({ length: 40 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-7.3, 0.085, 12 - i * 1.6], s: [5, 8e-3, 0.03], c: "#a89c90", ink: 0, cast: false }, i)),
+  Array.from({ length: 40 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [7.3, 0.085, 12 - i * 1.6], s: [5, 8e-3, 0.03], c: "#a89c90", ink: 0, cast: false }, i)),
+  Array.from({ length: 22 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 6e-3, 8 - i * 4], s: [0.16, 8e-3, 1.8], c: "#f2d46a", ink: 0, cast: false }, i)),
+  Array.from({ length: 8 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-3.9 + i * 1.1, 8e-3, -7.5], s: [0.6, 8e-3, 2.4], c: "#f4ead6", ink: 0, cast: false }, i)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [1.9, 6e-3, -3.6], r: 0.55, h: 0.012, c: "#5d5966" }),
+  [-4.55, 4.55].map((x) => [1, -11].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { children: [0, 1, 2, 3].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.01, z + i * 0.14], s: [0.4, 0.012, 0.06], c: "#3b3440", ink: 0 }, i)) }, `${x}${z}`))),
+  [["BAKERY", "#e6c27a", "#c8483c"], ["MINI MART", "#7fa9b8", "#3f8f5c"], ["PHARMACY", "#eadcc2", "#3f86b0"], ["NOODLE BAR", "#d8735a", "#e0a53a"], ["BOOKS", "#b98aa6", "#5a4a78"]].map(([name, wall, awning], i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Shopfront, { p: [-9, 0, 0.5 - i * 4.7], ry: Math.PI / 2, w: 4.5, name, wall, awning, lit: powered && i % 2 === 0, shut: day >= 20 && i % 2 === 1, t }, name)),
+  [["HARDWARE", "#d9bd8a", "#596474"], ["CAFE LUNA", "#c98a78", "#4f8a78"], ["LAUNDRY", "#8fa0b4", "#c8483c"], ["FLORIST", "#e6c27a", "#7cae55"], ["BANK", "#cfc6da", "#3b4252"]].map(([name, wall, awning], i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Shopfront, { p: [9, 0, -1 - i * 4.7], ry: -Math.PI / 2, w: 4.5, name, wall, awning, lit: powered && i % 2 === 1, shut: day >= 20 && i % 2 === 0, t }, name)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [-0.7, 9.97, -16], children: /* @__PURE__ */ (0,jsx_runtime.jsx)(City, {}) }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Car, { p: [-3.5, 0, -6.2], c: "#cf4b3f", door: fx === "cardoor" ? ease(0.5, 1.6, t % 100) : day >= 3 ? 0.55 : 0, dirty: day >= 15 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Car, { p: [3.5, 0, -13], ry: Math.PI, c: "#e8b23c", dirty: day >= 15 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Car, { p: [-3.4, 0, -13.5], c: "#3f86b0", dirty: day >= 15 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Car, { p: [1.6, 0, -24], ry: 0.45, c: "#ece6da", door: 0.7, dirty: day >= 15 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Car, { p: [-1.8, 0, -36], ry: -0.2, c: "#4f8a78" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [2.6, 0, -18], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Car, { p: [0, 0, 0], c: "#f4f0e6" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.05, -0.6], s: [1.7, 0.9, 2.4], c: "#f4f0e6", ink: 0.03 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.95, -0.6], s: [1.73, 0.22, 2.43], c: "#c8483c", ink: 0 })
+  ] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(TrafficLight, { p: [5.1, 0, -8.6], phase: light(powered, t) }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(TrafficLight, { p: [-5.1, 0, -6.4], phase: light(powered, t + 4.5) }),
+  [[-5.4, -2], [5.4, -5.2], [-5.4, -16], [5.4, -20], [-5.4, -30]].map(([x, z]) => /* @__PURE__ */ (0,jsx_runtime.jsx)(StreetLamp, { p: [x, 0, z], ry: x < 0 ? 0 : Math.PI }, z)),
+  [[-5.9, -9.5], [5.9, -12], [5.9, 0.5], [-5.9, -24]].map(([x, z]) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Tree, { p: [x, 0, z], t, s: 1.15, bare: decay }, z)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Sign, { p: [5.3, 0, -3], ry: -0.35, text: "ONE WAY", h: 2.6, t, c: "#3f6fb0" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Sign, { p: [-5.3, 0, -8.8], ry: 0.35, text: "BUS STOP", t }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bin, { p: [-5.8, 0.08, -3.6], tipped: decay >= 2 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Hydrant, { p: [5.2, 0.08, -2] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bench, { p: [-7.6, 0.08, -5], ry: Math.PI / 2 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bicycle, { p: [5.6, 0.08, -6.6], ry: 0.2, fallen: decay >= 1 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Moto, { p: [-4.1, 0, -1.2], ry: 1.7 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [6, 0.08, -3.4], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { p: [0, 0, 0], w: 0.8, d: 0.8, c: "#f4ead6" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [0.75, 0, 0], ry: -1.7, c: "#c8483c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [-0.7, 0, 0.1], ry: 1.3, c: "#c8483c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [-0.18, 0.78, 0.1] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Phone, { p: [0.14, 0.79, 0.12], on: powered, text: "No reply" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0.05, 0.79, -0.2], r: 0.14, h: 0.02, c: "#fff8ee" })
+  ] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Weeds, { n: decay * 26, area: [-4.7, 4.7, -16, 1], t, h: 0.1 + decay * 0.05 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Weeds, { n: 8 + decay * 18, area: [-6, -4.9, -18, 2], t }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: 8 + decay * 18, area: [-6.5, 6.5, -20, 3], t, y: 0.1 }),
+  day >= 20 ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [-2.2, 0.012, -2.8], r: 1.5, h: 0.012, c: "#7fb0d0", ink: 0, cast: false }),
+    Array.from({ length: 7 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.2 + (rnd(i) - 0.5) * 1.6, 0.04, -2.8 + (rnd(i + 3) - 0.5) * 1.2], s: [0.3, 0.08, 0.24], c: "#5d5966", rot: [rnd(i) * 0.3, i, 0.1] }, i)),
+    [0, 1, 2, 3, 4].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [-2.2 + Math.sin(i * 3 + t * 5) * 0.12, 0.1 + (t * 1.8 + i * 0.2) % 1 * 0.35, -2.8], r: 0.035, c: "#bfe4f5", ink: 0 }, i))
+  ] }) : null,
+  fx === "billboard" ? /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [0, 0, -13], children: [
+    [-3.6, 3.6].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 2.1, 0], s: [0.16, 4.2, 0.16], c: "#4a4654" }, x)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 4.1, 0], s: [7.4, 1.8, 0.12], c: "#f4ead6" }),
+    [-0.95, 0, 0.95].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 4.2 - i % 2 * 0.12, 0.1], children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [0, 0, 0], r: 0.42, s: [1, 1.05, 0.2], c: ["#ffe0c0", "#c89068", "#f0c8a0"][i] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [0, 0.27, 0.05], r: 0.34, s: [1.15, 0.55, 0.2], c: ["#5a3a2a", "#241726", "#c8783a"][i] }),
+      [-0.14, 0.14].map((e) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [e, 0.02, 0.11], r: 0.04, c: "#241726", ink: 0 }, e)),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.18, 0.1], s: [0.2, 0.045, 0.02], c: "#a8443a", ink: 0 })
+    ] }, x)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [0, 3.42, 0.08], w: 2.9, h: 0.34, text: "SEE YOU SOON" })
+  ] }) : null,
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Clouds, { t }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Birds, { t, p: [0, 9, -30] })
+] });
+const House = ({ x, z, c, lit, t, ry = 0 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0, z], rotation: [0, ry, 0], children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.5, 0], s: [3.8, 3, 3], c, ink: 0.035 }),
+  [-1, 1].map((s) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [s * 1.02, 3.55, 0], s: [2.4, 0.18, 3.4], c: "#9c5a4a", rot: [0, 0, -s * 0.5], ink: 0.03 }, s)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.45, 1.45], s: [2, 0.9, 0.08], c }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.2, 4.1, -0.5], s: [0.4, 0.9, 0.4], c: "#a95f4b" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.65, 1, 1.53], s: [0.85, 1.95, 0.07], c: "#4a5a78" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [-0.38, 1, 1.6], r: 0.05, c: "#f2c44a" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.65, 2.15, 1.75], s: [1.4, 0.08, 0.6], c: "#9c5a4a", rot: [0.2, 0, 0] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.95, 1.55, 1.52], s: [1.15, 1, 0.05], c: lit ? "#ffe08a" : "#6f93b4" }),
+  [0.38, 0.95, 1.52].map((w) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [w, 1.55, 1.57], s: [0.05, 1, 0.03], c: "#f6ecd8", ink: 5e-3 }, w)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.95, 0.98, 1.6], s: [1.35, 0.09, 0.18], c: "#f6ecd8" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Curtain, { p: [0.6, 2.03, 1.56], w: 0.35, h: 0.9, t }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.65, 0.06, 1.9], s: [1.3, 0.12, 0.6], c: "#b8ac9c" })
+] });
+const Fence = ({ z, x0, x1 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+  Array.from({ length: Math.floor((x1 - x0) / 0.3) }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x0 + i * 0.3, 0.45, z], s: [0.09, 0.9, 0.05], c: "#f6ecd8", ink: 8e-3 }, i)),
+  [0.3, 0.7].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [(x0 + x1) / 2, y, z], s: [x1 - x0, 0.07, 0.04], c: "#f6ecd8", ink: 6e-3 }, y))
+] });
+const Houses = ({ t, decay, powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.5, -20], s: [70, 1, 70], map: grassTex, ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.012, -1.5], s: [1.7, 0.02, 13], c: "#d6c6b0", ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.014, 4.4], s: [30, 0.02, 3], c: "#77728a", ink: 0 }),
+  [[-9.4, -8, "#eadcc2"], [-4.6, -8.6, "#7fa9b8"], [0.3, -9.2, "#e6c27a"], [5.2, -8.4, "#d8735a"], [10, -8, "#b9cfa0"]].map(([x, z, c], i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(House, { x, z, c, t: t + i, lit: powered && i === 3 }, x)),
+  [-12, -6, 0, 6, 12].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(House, { x, z: -19, c: ["#c98a78", "#d9bd8a", "#8fa0b4", "#cfc6da", "#d8735a"][i], t }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Fence, { z: -4.6, x0: -8, x1: -1.1 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Fence, { z: -4.6, x0: 1.1, x1: 8.3 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [1.35, 0, -3.3], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.55, 0], s: [0.1, 1.1, 0.1], c: "#8a5c3c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.15, 0], s: [0.42, 0.3, 0.3], c: "#3f86b0" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.23, 1.28, 0], s: [0.03, 0.22, 0.05], c: "#c8483c" })
+  ] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Tree, { p: [-4.4, 0, -3], t, bare: decay }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Tree, { p: [6.2, 0, -5.4], t, s: 1.2, bare: decay }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Tree, { p: [-8.5, 0, -14], t, s: 1.4, bare: decay }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bush, { p: [-2.2, 0, -5.4] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bush, { p: [2.6, 0, -6], s: 1.2 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bush, { p: [-6.4, 0, -6], s: 0.9 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Car, { p: [4.6, 0, -2.6], ry: 0.15, c: "#8a6fa8", dirty: decay > 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bicycle, { p: [-2.7, 0, -1.8], ry: 0.5, fallen: decay > 1 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [2.4 + Math.sin(t * 0.7) * 0.25, 0.19, -1.2], r: 0.19, c: "#c8483c" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Weeds, { n: 30 + decay * 40, area: [-9, 9, -7, 2], t, h: 0.08 + decay * 0.07 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: decay * 14, area: [-6, 6, -5, 5], t }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Clouds, { t }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Birds, { t, p: [0, 7, -18] })
+] });
+const Garden = (state) => {
+  const { t, frame, day } = state;
+  return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Houses, { ...state }),
+    [-3.3, -2.5].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.9, 0.16, z], s: [1.7, 0.32, 0.6], c: "#8a5a36" }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.9, 0.33, z], s: [1.55, 0.04, 0.46], c: "#6e4a34", ink: 0 }),
+      Array.from({ length: 6 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [-2.55 + i * 0.26, 0.46 + Math.sin(t * 2 + i) * 8e-3, z], r: 0.09 + rnd(i + z) * 0.04, s: [1, 1.2, 1], c: i % 3 ? "#6da34a" : "#86ba5c" }, i))
+    ] }, z)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [2, 0.5, -2.7], r: 0.42, h: 1, c: "#3f6fb0" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2, 1.55, -2.9], s: [0.08, 0.1, 0.9], c: "#8d909c", rot: [0.25, 0, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [2, 1.45 - t * 1.2 % 1 * 0.45, -2.5], r: 0.025, s: [1, 1.6, 1], c: "#bfe4f5" }),
+    [2.9, 4.3].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.9, -1.8], s: [0.07, 1.8, 0.07], c: "#8a5c3c" }, x)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.6, 1.7, -1.8], s: [1.5, 0.02, 0.02], c: "#3b3440", ink: 0 }),
+    [3.2, 3.6, 4].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.45, -1.8], s: [0.22, 0.45, 0.03], c: ["#c8783a", "#f4ead6", "#8a6a3a"][i], rot: [Math.sin(t * 1.6 + i) * 0.12, 0, 0] }, x)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-3.6, 0.3, -1.2], s: [0.6, 0.6, 0.5], c: "#3b3440" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [-3.6, 0.73, -1.2], r: 0.2, h: 0.22, c: "#8d909c" }),
+    [0, 1, 2].map((i) => {
+      const y = (frame / 40 + i / 3) % 1;
+      return /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [-3.6 + Math.sin(y * 6) * 0.1, 0.9 + y * 0.8, -1.2], r: 0.05 + y * 0.07, c: "#e8e4ee", ink: 0, cast: false }, i);
+    }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Crate, { p: [1, 0, -3.4] }),
+    [0, 1, 2].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Bottle, { p: [0.82 + i * 0.2, 0.35, -3.35], full: day >= 25 ? 1 : 0.5 }, i))
+  ] });
+};
+const Substation = ({ t, frame, decay, powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.5, -20], s: [70, 1, 70], c: "#b4a997", ink: 0 }),
+  [-6, -2.2, 1.6].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0, -8], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1, 0], s: [2.2, 2, 1.6], c: "#6e7a90", ink: 0.03 }),
+    [-0.8, -0.4, 0, 0.4, 0.8].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [i, 0.9, 0.85], s: [0.1, 1.6, 0.14], c: "#596474" }, i)),
+    [-0.6, 0, 0.6].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [i, 2, 0], children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 0.45, 0], r: 0.07, h: 0.9, c: "#eadcc2" }),
+      [0.2, 0.4, 0.6].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, y, 0], r: 0.14, h: 0.07, c: "#c8784a" }, y)),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [0, 0.95, 0], r: 0.09, c: "#8d909c" })
+    ] }, i))
+  ] }, x)),
+  [-10, 9].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0, -13], children: [
+    [-0.7, 0.7].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [i * 0.6, 4.2, 0], s: [0.14, 8.6, 0.14], c: "#4a4654", rot: [0, 0, i * 0.11] }, i)),
+    [1.5, 3, 4.5, 6, 7.5].map((y, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, y, 0], s: [1.2 - i * 0.14, 0.08, 0.08], c: "#4a4654", rot: [0, 0, i % 2 ? 0.35 : -0.35] }, y)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 8.3, 0], s: [2.6, 0.12, 0.12], c: "#4a4654" })
+  ] }, x)),
+  [-1.1, 0, 1.1].map((dx) => Array.from({ length: 12 }, (_, i) => {
+    const k = (i + 0.5) / 12;
+    return /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-10 + 19 * k + dx, 8.25 - Math.sin(k * Math.PI) * 1.3 + Math.sin(t * 1.3 + dx * 3) * 0.05 * Math.sin(k * Math.PI), -13], s: [1.62, 0.03, 0.03], c: "#3b3440", rot: [0, 0, -Math.cos(k * Math.PI) * 0.21], ink: 0 }, `${dx}${i}`);
+  })),
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [5.6, 0, -6], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.35, 0], s: [2.6, 2.7, 2], c: "#eadcc2", ink: 0.035 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.82, 0], s: [2.9, 0.22, 2.3], c: "#9c5a4a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.1, 1.6, 1.02], s: [1.4, 1, 0.04], c: powered ? "#ffe6a8" : "#4a5a78" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.3, 1.45, 1.06], s: [0.4, 0.5, 0.01], c: "#4f8a78", ink: 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.3, 1.2, 1.06], s: [0.55, 0.08, 0.01], c: "#3b3440", ink: 0 }),
+    [-0.6, 0.1, 0.8].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.6, 1.07], s: [0.05, 1.05, 0.02], c: "#f6ecd8", ink: 4e-3 }, x)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [-1.05, 2.45, 1.05], r: 0.09, c: frame % 30 < 15 ? "#ffb43a" : "#8a6a3a" })
+  ] }),
+  Array.from({ length: 57 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-11.2 + i * 0.4, 0.75, -4], s: [0.035, 1.5, 0.035], c: "#4a4654", ink: 5e-3 }, i)),
+  [0.15, 0.8, 1.45].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, y, -4], s: [23, 0.05, 0.05], c: "#4a4654", ink: 5e-3 }, y)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-3.4, 1, -3.94], s: [0.9, 0.65, 0.03], c: "#f2c44a" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [-3.4, 1, -3.91], w: 0.82, h: 0.57, bg: "#f2c44a", text: "DANGER|HIGH VOLTAGE" }),
+  decay > 0 ? Array.from({ length: 26 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [2 + rnd(i) * 1.6, 0.15 + rnd(i + 3) * 1.3, -3.96], r: 0.09, s: [1.2, 1, 0.3], c: i % 2 ? "#6da34a" : "#86ba5c", ink: 8e-3 }, i)) : null,
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Weeds, { n: 20 + decay * 30, area: [-8, 8, -3.8, 0.5], t }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Clouds, { t }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Birds, { t, p: [0, 9, -16] })
+] });
+const Roof = ({ t, frame, decay, powered, day, fx }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [0, -4, -6], children: /* @__PURE__ */ (0,jsx_runtime.jsx)(City, {}) }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -14.6, -50], s: [140, 1, 120], c: "#77728a", ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -7.1, 1.5], s: [11, 13.8, 11], map: brickTex, ink: 0.05 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.1, 1.5], s: [11, 0.2, 11], c: "#a8a0ac", ink: 0 }),
+  Array.from({ length: 9 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 6e-3, -3 + i * 1.1], s: [11, 6e-3, 0.025], c: "#8d8794", ink: 0, cast: false }, i)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.3, -3.85], s: [11, 0.6, 0.3], c: "#d8b49a", ink: 0.02 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.66, -3.85], s: [11.2, 0.12, 0.45], c: "#f4ead6", ink: 0.02 }),
+  [-5.35, 5.35].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.36, 1.5], s: [0.3, 0.72, 11], c: "#d8b49a", ink: 0.02 }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [-4, 0, -2], children: [
+    [-0.55, 0.55].map((x) => [-0.55, 0.55].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.45, z], s: [0.12, 0.9, 0.12], c: "#4a4654" }, `${x}${z}`))),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 1.75, 0], r: 0.85, h: 1.7, c: "#8a5c3c", ink: 0.025 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 2.78, 0], r: 0.95, r2: 0.06, h: 0.4, c: "#6e4a34" })
+  ] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.9, 0.42, -2.2], s: [1.3, 0.84, 1], c: "#b8bcc6" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [3.9, 0.86, -2.2], r: 0.34, h: 0.05, c: "#596474" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [2.7, 0.3, -2.9], r: 0.14, h: 0.6, c: "#8d909c" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [4.6, 2.2, -3.3], r: 0.05, h: 4.4, c: "#8d909c" }),
+  [3, 3.6, 4.2].map((y, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.6, y, -3.3], s: [0.9 - i * 0.2, 0.04, 0.04], c: "#8d909c" }, y)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [4.6, 4.45, -3.3], r: 0.09, c: powered && frame % 36 < 18 ? "#ff4a38" : "#7a3a34" }),
+  [-2.4, -0.9].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.75, 3.4], s: [0.06, 1.5, 0.06], c: "#8d909c" }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.65, 1.45, 3.4], s: [1.6, 0.02, 0.02], c: "#3b3440", ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Plant, { p: [-2.4, 0, -3.3], t, wilt: decay / 3 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Crate, { p: [2, 0, -3.2] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Radio, { p: [1.95, 0.36, -3.15], on: day >= 7, frame }),
+  day >= 7 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Pack, { p: [2.6, 0, -2.2], ry: -0.6 }) : null,
+  day >= 10 ? [0, 1, 2].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Bottle, { p: [1.35 + i * 0.2, 0, -3.3] }, i)) : null,
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: 4 + decay * 7, area: [-4, 4, -3, 2], t }),
+  fx === "candle" ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Candle, { p: [-0.55, 0.02, -2.9], frame }) : null,
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Clouds, { t, y: 4 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Birds, { t, p: [0, 2.5, -20] })
+] });
+const exterior = (Scene, spots, focus, bounds = { x: 6.5, y: 30, z: 14 }) => ({ Scene, spots, focus, bounds, outdoor: true });
+const EXTERIORS = {
+  street: exterior(
+    Street,
+    { stand: [0, 0, -3.2], road: [0, 0, -7.5], curb: [4.3, 0, -3], car: [-2.2, 0, -6.2], shop: [-6.4, 0.08, -4.2], billboard: [0, 0, -8.5], cafe: [4.6, 0.08, -2.6] },
+    { signal: { p: [5.1, 3.8, -8.6], h: 2.6 }, cafe: { p: [6, 0.85, -3.4], h: 1.5 }, road: { p: [0, 0.8, -9], h: 6 }, car: { p: [-3.5, 1, -6.2], h: 2.8 }, far: { p: [0, 2.5, -25], h: 14 }, ambulance: { p: [2.6, 1.4, -18], h: 4 }, avenue: { p: [0, 1.5, -20], h: 11 }, billboard: { p: [0, 3.6, -13], h: 3.8 } }
+  ),
+  houses: exterior(Houses, { stand: [0, 0, -2], door: [-5.25, 0, -6.4], path: [0, 0, -4], porch: [1, 0, -1.5] }, { houses: { p: [0, 1.8, -8.5], h: 7 } }, { x: 8, y: 30, z: 14 }),
+  garden: exterior(Garden, { stand: [0, 0, -2], beds: [-0.7, 0, -2.6], barrel: [1.1, 0, -2.4], stove: [-2.6, 0, -1], porch: [0, 0, -1] }, { barrel: { p: [2, 0.9, -2.7], h: 2 }, beds: { p: [-1.9, 0.4, -2.9], h: 1.8 } }, { x: 8, y: 30, z: 14 }),
+  substation: exterior(Substation, { stand: [-1.6, 0, -2.4], hut: [3.6, 0, -2.6] }, { hut: { p: [5.6, 1.6, -5], h: 3 }, wires: { p: [0, 6, -13], h: 11 }, yard: { p: [-2, 1.8, -8], h: 6 } }, { x: 8, y: 30, z: 14 }),
+  roof: exterior(Roof, { stand: [0, 0, -2.6], ledge: [-1.2, 0.2, -3.45], mast: [3.2, 0, -1.3], radio: [1.2, 0, -2.5] }, { skyline: { p: [0, -2.5, -30], h: 24 }, radio: { p: [1.95, 0.55, -3.15], h: 0.9 }, mast: { p: [4.6, 3, -3.3], h: 3.6 } })
+};
+
+;// ./src/environments/Inserts.tsx
+
+
+
+
+
+
+const Item = ({ kind, u, frame, day }) => {
+  if (kind === "tally") {
+    const n = Math.max(day, 1);
+    return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.07, 0], s: [1.5, 0.02, 1.05], c: "#fff6e4" }),
+      Array.from({ length: n }, (_, i) => {
+        const last = i === n - 1;
+        const len = last ? 0.2 * ease(0.1, 0.6, u) : 0.2;
+        return /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.6 + i % 10 * 0.11 + Math.floor(i % 10 / 5) * 0.08, 1.09, -0.32 + Math.floor(i / 10) * 0.3 - (0.2 - len) / 2], s: [0.022, 0.012, len + 1e-3], c: "#241726", ink: 0 }, i);
+      }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.35 - u * 0.1, 1.12, 0.3], s: [0.04, 0.04, 0.5], c: "#e0a53a", rot: [0, 0.8, 0] })
+    ] });
+  }
+  if (kind === "water") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    [0, 1, 2].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Bottle, { p: [-1 + i * 0.24, 1.05, -0.15 + i % 2 * 0.12] }, i)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [-0.5, 1.05, 0.25] })
+  ] });
+  if (kind === "food") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    [0, 1, 2, 3, 4].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Can, { p: [-0.2 + i % 3 * 0.18, 1.05, -0.35 + Math.floor(i / 3) * 0.2], c: ["#c8483c", "#4fa3a0", "#e0a53a"][i % 3] }, i)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.05, 1.12, 0.2], s: [0.42, 0.14, 0.28], c: "#d9a86a" })
+  ] });
+  if (kind === "bed") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0.95, 1.2, -0.1], r: 0.17, h: 0.75, c: "#3f8f9c", rot: [Math.PI / 2, 0, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.55, 1.1, 0.25], s: [0.22, 0.1, 0.24], c: "#e0a53a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.55, 1.18, 0.14], s: [0.14, 0.06, 0.05], c: "#8d909c" })
+  ] });
+  if (kind === "medkit") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.55, 1.17, -0.05], s: [0.75, 0.22, 0.55], c: "#f4f0e6" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.55, 1.29, -0.05], s: [0.3, 0.02, 0.09], c: "#c8483c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.55, 1.29, -0.05], s: [0.09, 0.02, 0.3], c: "#c8483c" }),
+    [0, 1, 2].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [-0.9 + i * 0.14, 1.09, 0.42], r: 0.05, h: 0.14, c: i ? "#e0a53a" : "#f4ead6" }, i))
+  ] });
+  if (kind === "tools") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.35, 1.09, -0.25], s: [0.75, 0.07, 0.08], c: "#9a6840" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.72, 1.11, -0.25], s: [0.16, 0.1, 0.32], c: "#8fa0b4" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.3, 1.09, 0.1], s: [0.4, 0.05, 0.1], c: "#c8483c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.68, 1.08, 0.1], s: [0.4, 0.02, 0.08], c: "#c6c9d2" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0.45, 1.09, 0.42], r: 0.07, h: 0.5, c: "#3b3440", rot: [0, 0, Math.PI / 2] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0.95, 1.09, 0.3], r: 0.12, h: 0.07, c: "#b98a58" })
+  ] });
+  if (kind === "map") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.065, 0], s: [1.8, 0.015, 1.15], c: "#efe2c4" }),
+    Array.from({ length: 7 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.1, 1.078, -0.45 + i * 0.15], s: [1.3, 4e-3, 0.012], c: "#b8ac9c", ink: 0 }, `h${i}`)),
+    Array.from({ length: 8 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.7 + i * 0.18, 1.078, 0], s: [0.012, 4e-3, 1], c: "#b8ac9c", ink: 0 }, `v${i}`)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.72, 1.08, 0], s: [0.14, 6e-3, 1.15], c: "#6db4dc", rot: [0, 0.25, 0], ink: 0 }),
+    Array.from({ length: 12 }, (_, i) => i / 12 < u * 1.4 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.6 + i * 0.11, 1.09, 0.35 - i * 0.055], s: [0.07, 8e-3, 0.035], c: "#c8483c", rot: [0, 0.45, 0], ink: 0 }, i) : null),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [-0.85, 1.07, -0.45] })
+  ] });
+  if (kind === "chart") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.065, 0], s: [1.35, 0.015, 1], c: "#fff6e4" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [-0.15, 1.08, -0.36], w: 0.8, h: 0.16, rot: [-Math.PI / 2, 0, 0], text: "SUPPLIES" }),
+    ["#4fa3a0", "#c8483c", "#e0a53a", "#7cae55", "#8a6fa8"].map((c, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.5, 1.082, -0.17 + i * 0.13], s: [0.08, 6e-3, 0.08], c, ink: 0 }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.05, 1.082, -0.17 + i * 0.13], s: [0.65, 6e-3, 0.025], c: "#8d8794", ink: 0 }),
+      i < 1 + u * 5 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.45, 1.09, -0.17 + i * 0.13], s: [0.09, 6e-3, 0.03], c: "#241726", rot: [0, -0.7, 0], ink: 0 }) : null
+    ] }, c)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.62, 1.12, 0.25], s: [0.04, 0.04, 0.45], c: "#e0a53a", rot: [0, -0.5, 0] })
+  ] });
+  if (kind === "phone") return /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [0.9, 1.07, 0.1], children: /* @__PURE__ */ (0,jsx_runtime.jsx)(Phone, { p: [0, 0, 0], text: frame % 48 < 24 ? "Calling..." : "No answer" }) });
+  return null;
+};
+const Inserts_Table = (s) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.1, 0], s: [14, 0.2, 10], map: floorTex, ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.94, 0], s: [2.8, 0.2, 1.8], c: "#a8724a", ink: 0.02 }),
+  [-0.55, 0, 0.55].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.043, z], s: [2.8, 4e-3, 0.012], c: "#8a5a36", ink: 0, cast: false }, z)),
+  s.fx.split("+").map((kind) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Item, { ...s, kind }, kind)),
+  [-1, 1].map((side) => {
+    const move = side > 0 ? Math.sin(s.frame * 0.22) * 0.05 : 0;
+    return /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [side * 0.55 + move + (rnd(side + 2) - 0.5) * 0.1, 1.16, 0.64 - ease(0, 0.3, s.u) * 0.14], children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [side * 0.14, 0.02, 0.34], s: [0.05, 0.05, 0.62], c: "#241726", rot: [0, side * 0.38, 0], ink: 0 }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [side * 0.25, 0.02, 0.62], s: [0.17, 0.11, 0.3], c: "#1f5c63", rot: [0, side * 0.38, 0] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { scale: [1, 0.7, 1], children: [
+        /* @__PURE__ */ (0,jsx_runtime.jsx)("sphereGeometry", { args: [0.085, 16, 12] }),
+        /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: "#241726" })
+      ] })
+    ] }, side);
+  })
+] });
+const INSERTS = { table: { Scene: Inserts_Table, spots: { stand: [0, 0, 0] }, focus: { table: { p: [0, 1.05, 0], h: 2 } }, bounds: { x: 3, y: 6, z: 4 } } };
+
+;// ./src/environments/interiors.tsx
+
+
+
+
+
+
+
+
+const cream = plaster("#f0d8a6", "#e8c993");
+const sage = plaster("#cbd8b8", "#c0cfac");
+const blue = plaster("#b9c4d6", "#aeb9ce");
+const peach = plaster("#e9bd94", "#e0b088");
+const grey = plaster("#b4bcc4", "#a9b2bc");
+const Shell = ({ wall, floor = floorTex, hole, children }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.1, 1], s: [12, 0.2, 14], map: floor, ink: 0 }),
+  hole ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [(-6 + hole[0]) / 2, 2, -4.1], s: [hole[0] + 6, 4, 0.2], map: wall, ink: 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [(6 + hole[1]) / 2, 2, -4.1], s: [6 - hole[1], 4, 0.2], map: wall, ink: 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [(hole[0] + hole[1]) / 2, hole[2] / 2, -4.1], s: [hole[1] - hole[0], hole[2], 0.2], map: wall, ink: 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [(hole[0] + hole[1]) / 2, (4 + hole[3]) / 2, -4.1], s: [hole[1] - hole[0], 4 - hole[3], 0.2], map: wall, ink: 0 })
+  ] }) : /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2, -4.1], s: [12, 4, 0.2], map: wall, ink: 0 }),
+  [-5.6, 5.6].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 2, 0.5], s: [0.2, 4, 9], map: wall, ink: 0 }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.09, -3.96], s: [11, 0.18, 0.06], c: "#f6ecd8" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.75, -3.96], s: [11, 0.14, 0.1], c: "#f6ecd8" }),
+  children
+] });
+const Bedroom = ({ t, frame, decay, powered, day }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [0, 0, -1], children: /* @__PURE__ */ (0,jsx_runtime.jsx)(City, {}) }),
+  /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: cream, hole: [-0.4, 2.3, 0.85, 2.8], children: [
+    [-0.4, 0.95, 2.3].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.82, -4], s: [0.08, 2, 0.1], c: "#f6ecd8" }, x)),
+    [0.85, 2.8].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.95, y, -4], s: [2.8, 0.08, 0.1], c: "#f6ecd8" }, y)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.95, 0.78, -3.88], s: [3, 0.08, 0.3], c: "#f6ecd8" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.95, 3.02, -3.82], s: [3.7, 0.05, 0.05], c: "#9a6840" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Curtain, { p: [-0.68, 3, -3.8], w: 0.55, h: 2.6, t }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Curtain, { p: [2.58, 3, -3.8], w: 0.55, h: 2.6, t: t + 2 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Plant, { p: [1.95, 0.82, -3.85], h: 0.3, t, wilt: decay / 3 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.85, 0.75, -0.3], s: [0.14, 1.5, 1.75], c: "#8a5a36" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.3, 0.28, -0.3], s: [3, 0.3, 1.55], c: "#8a5a36" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.3, 0.54, -0.3], s: [2.9, 0.22, 1.48], c: "#fff6e8" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.38, 0.72, -0.45], s: [0.55, 0.16, 0.85], c: "#ffffff", rot: [0, 0.12, 0.05] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.42, 0.7, 0.18], s: [0.45, 0.13, 0.4], c: "#dbe8ee", rot: [0, -0.3, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.72, 0.68, -0.29], s: [1.85, 0.17, 1.58], c: "#3f8f9c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.68, 0.71, -0.29], s: [0.2, 0.19, 1.6], c: "#fff6e8", rot: [0, 0.05, 0] }),
+    [0, 1, 2, 3, 4, 5].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [-1.3 + rnd(i) * 1.3, 0.76, -0.8 + rnd(i + 5) * 1.1], r: 0.17 + rnd(i + 2) * 0.1, s: [1.7, 0.32, 1], c: i % 2 ? "#3f8f9c" : "#4a9daa", ink: 6e-3 }, i)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.2, 0.42, 0.53], s: [0.75, 0.62, 0.06], c: "#3f8f9c", rot: [0, 0, 0.06] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.25, 0.42, -0.3], s: [0.12, 0.84, 1.75], c: "#8a5a36" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cabinet, { p: [-3.05, 0, -1.75], w: 0.75, h: 0.66, rows: 2 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(props_Clock, { p: [-2.9, 0.95, -1.62], r: 0.19, text: powered ? day === 0 ? "7:00" : "7:12" : "" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(TableLamp, { p: [-3.3, 0.72, -1.85], on: powered && day === 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Phone, { p: [-2.78, 0.74, -1.52], on: powered, text: "7:00" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [-3.1, 0.72, -1.5] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { p: [3.9, 0, -3.3], w: 1.6, d: 0.75 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [3.7, 0, -2.5], ry: Math.PI + 0.3 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Books, { p: [4.35, 0.78, -3.45], n: 6, seed: 4 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.7, 0.8, -3.2], s: [0.55, 0.03, 0.38], c: "#596474" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(TableLamp, { p: [3.25, 0.78, -3.45] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Frame, { p: [-2.3, 2.2, -3.97], w: 0.8, h: 0.6 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Frame, { p: [-1.35, 2.4, -3.97], w: 0.5, h: 0.65, c: "#e0a53a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Frame, { p: [4, 2.3, -3.97], w: 0.9, h: 0.55, c: "#8a6fa8" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-3.9, 2.2, -3.9], s: [1.3, 0.06, 0.3], c: "#9a6840" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Books, { p: [-4, 2.23, -3.9], n: 11, seed: 2 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cabinet, { p: [-4.6, 0, -3.5], w: 1.3, h: 1.5, rows: 4, open: day >= 7 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [2.95, 1.1, -3.85], r: 0.04, h: 2.2, c: "#3b3440" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.95, 1.6, -3.74], s: [0.55, 0.9, 0.16], c: "#596474", rot: [0, 0, 0.05] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.9, 0.012, 0.1], s: [2.6, 0.024, 2], c: "#b9564a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.9, 0.027, 0.1], s: [2.2, 0.01, 1.6], c: "#d9a05a", ink: 0 }),
+    [[0.35, 0.95], [0.72, 1.05]].map(([x, z], i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x, 0.08, z], r: 0.1, s: [1.7, 0.7, 1], c: "#c8483c" }, i)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.9, 0.05, -1.2], s: [0.6, 0.06, 0.4], c: "#3f6fb0", rot: [0, 0.5, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(WallBits, { p: [-3.9, 0, -3.97] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: decay * 10, area: [-0.5, 3.5, -3, 1.5] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Shaft, { p: [0.9, 1.6, -3], w: 1.4, o: 0.09 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Dust, { p: [0.6, 0.6, -2.4], t })
+  ] })
+] });
+const Living = ({ t, frame, decay, powered, fx }) => {
+  const channel = Math.floor(t * 1.4) % 3;
+  return /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: sage, children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { p: [-0.1, 2.2, -3.96], w: 1.9, h: 1.4, t }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cabinet, { p: [2.6, 0, -3.55], w: 2.3, h: 0.55, rows: 1 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.6, 1.3, -3.6], s: [1.9, 1.15, 0.1], c: "#2d2a36" }),
+    powered ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [2.6, 1.3, -3.54], w: 1.76, h: 1.02, glow: true, bg: ["#2f4f8a", "#6a8fb0", "#3b3440"][channel], fg: "#fff8ea", text: ["RERUN", "LIVE|(empty studio)", "PLEASE|STAND BY"][channel] }) : null,
+    powered ? /* @__PURE__ */ (0,jsx_runtime.jsx)("pointLight", { position: [2.6, 1.3, -2.8], color: "#8fc4ff", intensity: 2.5, distance: 5 }) : null,
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.7, 0.68, -3.4], s: [0.22, 0.22, 0.22], c: "#3b3440" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Sofa, { p: [-2.6, 0, -2.6], ry: 0.25 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { p: [-1, 0, -1.9], w: 1.1, d: 0.6, h: 0.42 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.8, 0.49, -1.85], s: [0.1, 0.04, 0.3], c: "#3b3440", rot: [0, 0.6, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [-1.3, 0.46, -2] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.1, 0.48, -1.75], s: [0.4, 0.02, 0.28], c: "#f4ead6", rot: [0, -0.4, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(TableLamp, { p: [-4.6, 0.72, -3.3], on: powered }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cabinet, { p: [-4.6, 0, -3.4], w: 0.8, h: 0.66, rows: 2 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.7, 1.2, -3.85], s: [1.2, 2.4, 0.3], c: "#9a6840" }),
+    [0.55, 1.15, 1.75].map((y, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.7, y - 0.03, -3.65], s: [1.1, 0.04, 0.2], c: "#c8905c" }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Books, { p: [4.7, y, -3.65], n: 10, seed: i * 3 })
+    ] }, y)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Plant, { p: [1.15, 0, -3.5], h: 1, t, wilt: decay / 3 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Frame, { p: [-2.9, 2.5, -3.97], w: 1, h: 0.7 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(props_Clock, { p: [1.6, 2.8, -3.96] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1, 0.012, -1.9], s: [2.8, 0.024, 1.9], c: "#c8784a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 0.06, -0.7], s: [0.36, 0.1, 0.36], c: "#8a6fa8", rot: [0, 0.7, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(WallBits, { p: [3.95, 0, -3.97] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: decay * 8, area: [-3, 3, -2.5, 0.5] })
+  ] });
+};
+const Kitchen = ({ t, u, frame, decay, powered, fx }) => {
+  const open = fx === "fridge" ? ease(0.1, 0.45, u) : 0;
+  const flicker = powered && !(frame % 97 < 3 || frame % 131 < 2);
+  return /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: sage, floor: tileTex, children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.9, 1.2, -3.85], s: [1.3, 2.4, 0.1], c: "#e8e6de" }),
+    [-3.55, -2.25].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.2, -3.45], s: [0.08, 2.4, 0.8], c: "#f4f0e6" }, x)),
+    [0.08, 2.36].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.9, y, -3.45], s: [1.3, 0.12, 0.8], c: "#f4f0e6" }, y)),
+    [0.75, 1.35].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.9, y, -3.45], s: [1.22, 0.03, 0.7], c: "#bfe0ee" }, y)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Bottle, { p: [-3.2, 1.37, -3.4], full: 0.4 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Can, { p: [-2.7, 0.77, -3.3], c: "#4fa3a0" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.65, 1.47, -3.4], s: [0.35, 0.2, 0.3], c: "#e0a53a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [-3.1, 0.85, -3.3], r: 0.11, c: powered ? "#d9604a" : "#8a6a3a" }),
+    powered ? /* @__PURE__ */ (0,jsx_runtime.jsx)("pointLight", { position: [-2.9, 2, -3.2], color: "#fff2c8", intensity: open * 2.5, distance: 3 }) : null,
+    /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [-3.55, 0, -3.02], rotation: [0, -open * 1.9, 0], children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.65, 1.2, 0], s: [1.3, 2.4, 0.1], c: "#f4f0e6" }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.15, 1.45, 0.08], s: [0.06, 0.7, 0.05], c: "#8d909c" }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.45, 1.8, 0.06], s: [0.3, 0.38, 0.01], c: "#fff8c8", rot: [0, 0, 0.08] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [0.45, 1.98, 0.08], r: 0.04, c: "#c8483c" }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 1.2, 0.06], s: [0.34, 0.26, 0.01], c: "#8fc3d8", rot: [0, 0, -0.1] })
+    ] }),
+    !powered && open > 0.3 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.9, 0.012, -2.7], s: [1.1, 0.012, 0.7], c: "#8fc3d8", ink: 0 }) : null,
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.4, 0.46, -3.6], s: [4.2, 0.92, 0.75], c: "#4f9a98" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.4, 0.95, -3.57], s: [4.3, 0.07, 0.85], c: "#eadcc2" }),
+    [0, 1, 2, 3].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.2 + i * 1.05, 0.46, -3.2], s: [0.95, 0.78, 0.03], c: "#5aa8a4" }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.1 + i * 1.05, 0.65, -3.17], s: [0.05, 0.18, 0.04], c: "#3b3440", ink: 0 })
+    ] }, i)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.3, 0.99, -3.5], s: [0.85, 0.05, 0.55], c: "#aab4c0" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [1.3, 1.22, -3.8], r: 0.035, h: 0.46, c: "#8fa0b4" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.3, 1.45, -3.66], s: [0.07, 0.07, 0.32], c: "#8fa0b4" }),
+    fx === "tap" || fx === "drip" ? fx === "tap" ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [1.3, 1.22, -3.52], r: 0.018 + Math.sin(frame * 1.7) * 3e-3, h: 0.42, c: "#8fd0f0", ink: 0 }) : /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [1.3, 1.42 - t * 1.3 % 1 * 0.42, -3.52], r: 0.022, s: [1, 1.5, 1], c: "#8fd0f0" }) : null,
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.8, 1, -3.55], s: [0.9, 0.04, 0.6], c: "#2d2a36" }),
+    [2.6, 3].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x, 1.035, -3.55], r: 0.13, h: 0.02, c: "#6e7180", ink: 5e-3 }, x)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [2.6, 1.15, -3.55], r: 0.16, h: 0.2, c: "#c8483c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.1, 1.14, -3.65], s: [0.34, 0.3, 0.26], c: "#b8bcc6" }),
+    [0, 1, 2].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [1.95 + i * 0.18, 1.08 + i % 2 * 0.03, -3.75], r: 0.07, h: 0.2 + i % 2 * 0.06, c: ["#e0a53a", "#f4ead6", "#d9604a"][i] }, i)),
+    [0.1, 1.4, 2.7].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x + 0.6, 2.75, -3.8], s: [1.15, 0.85, 0.4], c: "#5aa8a4" }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x + 0.15, 2.5, -3.57], s: [0.05, 0.18, 0.04], c: "#3b3440", ink: 0 })
+    ] }, x)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.25, 1.35, -3.98], s: [0.22, 0.26, 0.03], c: "#f6ecd8" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.25, 1.35 + (u > 0.3 && fx === "switch" ? Math.floor(t * 2.5) % 2 ? 0.04 : -0.04 : 0.03), -3.95], s: [0.06, 0.11, 0.03], c: "#3b3440" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.5, -2.6], s: [0.02, 0.9, 0.02], c: "#3b3440", ink: 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 3.02, -2.6], r: 0.3, r2: 0.1, h: 0.2, c: "#4f8a78" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [0, 2.86, -2.6], r: 0.1, c: flicker ? "#fff0a8" : "#8d8794" }),
+    flicker ? /* @__PURE__ */ (0,jsx_runtime.jsx)("pointLight", { position: [0, 2.6, -2.3], color: "#ffd878", intensity: 3, distance: 6 }) : null,
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { p: [2.9, 0, -1.5], w: 1.1, d: 0.8 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [2.9, 0, -2.2] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [3.8, 0, -1.3], ry: -1.9 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [2.75, 0.79, -1.45], r: 0.17, h: 0.02, c: "#fff8ee" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [3.2, 0.78, -1.6] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(props_Clock, { p: [-1.25, 2.6, -3.96] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-4.4, 0.4, -3.4], s: [0.55, 0.8, 0.55], c: "#8d909c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: decay * 9, area: [-2, 3, -2.8, 0] })
+  ] });
+};
+const Shelf = ({ p, ry = 0, seed, bare = 0 }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, rotation: [0, ry, 0], children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.05, -0.3], s: [2.5, 2.1, 0.06], c: "#c9c4ba" }),
+  [0.18, 0.78, 1.38, 1.98].map((y, r) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, y, 0], s: [2.5, 0.06, 0.62], c: "#f4ead6" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, y - 0.01, 0.32], s: [2.5, 0.08, 0.02], c: "#3f8f5c", ink: 5e-3 }),
+    r < 3 ? Array.from({ length: 9 }, (_, i) => {
+      if (rnd(seed + r * 13 + i) < bare * 0.18) return null;
+      const c = ["#c8483c", "#4fa3a0", "#e0a53a", "#8a6fa8", "#5f7fb5", "#7cae55"][Math.floor(rnd(seed + r * 7 + i * 3) * 6)];
+      const x = -1.1 + i * 0.275;
+      return rnd(seed + i + r) > 0.5 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, y + 0.22, 0.05], s: [0.2, 0.36, 0.2], c, ink: 7e-3 }, i) : /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x, y + 0.16, 0.07], r: 0.1, h: 0.26, c, ink: 7e-3, seg: 12 }, i);
+    }) : null
+  ] }, y))
+] });
+const Cart = ({ p, ry = 0, full }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: p, rotation: [0, ry, 0], children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.55, 0], s: [0.8, 0.04, 0.5], c: "#aab4c0" }),
+  [-0.25, 0.25].map((z) => [0.66, 0.86].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, y, z], s: [0.85, 0.03, 0.03], c: "#aab4c0" }, `${y}${z}`))),
+  [-0.4, -0.2, 0, 0.2, 0.4].map((x) => [-0.25, 0.25].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.71, z], s: [0.02, 0.32, 0.02], c: "#aab4c0", ink: 4e-3 }, `${x}${z}`))),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.47, 0.98, 0], s: [0.05, 0.05, 0.56], c: "#c8483c" }),
+  [-0.3, 0.3].map((x) => [-0.2, 0.2].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.3, z], s: [0.035, 0.5, 0.035], c: "#8d909c", ink: 5e-3 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x, 0.07, z], r: 0.065, c: "#3b3440" })
+  ] }, `${x}${z}`))),
+  full ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Bottle, { p: [-0.2, 0.57, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Can, { p: [0.05, 0.57, 0.1] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Can, { p: [0.22, 0.57, -0.08], c: "#4fa3a0" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.15, 0.72, 0.08], s: [0.22, 0.3, 0.16], c: "#e0a53a" })
+  ] }) : null
+] });
+const Market = ({ t, u, frame, decay, powered, fx }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: blue, floor: tileTex, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shelf, { p: [-2.9, 0, -3.5], seed: 1, bare: decay }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shelf, { p: [0, 0, -3.65], seed: 2, bare: decay }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shelf, { p: [2.9, 0, -3.5], seed: 3, bare: decay }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shelf, { p: [-4.4, 0, -1.2], ry: Math.PI / 2, seed: 4, bare: decay }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shelf, { p: [4.4, 0, -1.2], ry: -Math.PI / 2, seed: 5, bare: decay }),
+  [[-2.9, "WATER"], [0, "CANNED FOOD"], [2.9, "HOUSEHOLD"]].map(([x, name]) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 2.85 + Math.sin(t * 1.5 + x) * 0.01, -3.1], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0], s: [1.6, 0.42, 0.05], c: "#3f8f5c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [0, 0, 0.03], w: 1.5, h: 0.36, text: name, bg: "#3f8f5c", fg: "#fff8ea" }),
+    [-0.65, 0.65].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [i, 0.55, 0], s: [0.015, 0.7, 0.015], c: "#3b3440", ink: 0 }, i))
+  ] }, name)),
+  [-2.4, 2.4].map((x, i) => {
+    const on = powered && !(i === 1 && frame % 71 < 7 && frame % 3 < 2);
+    return /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 3.6, -2], s: [1.6, 0.07, 0.18], c: on ? "#fffdf0" : "#8d8794" }, x);
+  }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cart, { p: fx === "cart" ? [0.8, 0, -1.6] : [-2.3, 0, -1.6], ry: fx === "cart" ? 0 : 0.5, full: fx === "cart" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.7, 0.45, -1.5], s: [1.5, 0.9, 0.65], c: "#c8483c" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.7, 0.93, -1.5], s: [1.6, 0.06, 0.72], c: "#f4ead6" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.1, 1.16, -1.5], s: [0.42, 0.34, 0.32], c: "#3b3440" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.1, 1.39, -1.55], s: [0.3, 0.14, 0.06], c: powered ? "#bfe4f5" : "#596474" }),
+  Array.from({ length: 3 + decay * 6 }, (_, i) => i % 2 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Can, { p: [-2 + rnd(i + 4) * 3.5, 0, -2.6 + rnd(i + 8) * 2], c: i % 4 === 1 ? "#e0a53a" : "#c8483c" }, i) : /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2 + rnd(i) * 3.5, 0.05, -2.8 + rnd(i + 2) * 2.2], s: [0.28, 0.09, 0.18], c: "#8a6fa8", rot: [0, i, 0] }, i)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: fx === "memory" ? 0 : decay * 10, area: [-3, 3, -2.8, 0.8] }),
+  fx === "memory" ? /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [2.35, 0.98, -1.3], rotation: [-0.5, 0, 0.08], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0, 0], s: [0.5, 0.36, 0.01], c: "#fff8ea" }),
+    [-0.13, 0, 0.12].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x, 0.03 - (i === 1 ? 0.04 : 0), 0.012], r: 0.035, s: [1, 1, 0.2], c: "#e0a53a" }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, -0.07, 0.01], s: [0.012, 0.11, 5e-3], c: "#241726", ink: 0 })
+    ] }, x))
+  ] }) : null
+] });
+const Diner = ({ t, frame, decay, powered, day, fx }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: peach, floor: tileTex, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { p: [-2.4, 2, -3.95], w: 2.6, h: 1.5, t, curtains: false }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { p: [2.4, 2, -3.95], w: 2.6, h: 1.5, t, curtains: false }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.25, -3.9], s: [1.9, 0.75, 0.08], c: "#3b3440" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [0, 3.25, -3.85], w: 1.75, h: 0.62, bg: "#3b3440", fg: "#fff3dc", text: "TODAY|soup . noodles . pie" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(props_Clock, { p: [0, 2.35, -3.96] }),
+  [-2.7, 2.7].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.35, -3.55], s: [2.3, 0.7, 0.6], c: "#b8433a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1, -3.78], s: [2.3, 0.8, 0.18], c: "#c8483c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { p: [x * 0.93, 0, -2.6], w: 1.2, d: 0.75, c: "#d9b080" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x - 0.28, 0.79, -2.55], r: 0.17, h: 0.02, c: "#fff8ee" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x - 0.28, 0.83, -2.55], r: 0.09, s: [1.3, 0.5, 1], c: decay ? "#7a6a3a" : "#e0a53a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [x + 0.3, 0.78, -2.7], steam: day === 0 ? t : void 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x + 0.1, 0.87, -2.45], r: 0.035, h: 0.18, c: "#c8483c" })
+  ] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { p: [-1.55, 0, -1.3], w: 0.85, d: 0.85, c: "#d9b080" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [-2.2, 0, -1.3], ry: Math.PI / 2 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [-0.9, 0, -1.3], ry: -Math.PI / 2 + decay * 0.4 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [-1.7, 0.79, -1.2], r: 0.16, h: 0.02, c: "#fff8ee" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [-1.3, 0.78, -1.45] }),
+  fx === "memory" ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [-1.62, 0.78, -1.28], steam: t }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [-1.45, 0.78, -1.2], c: "#c8483c", steam: t + 0.5 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.55, 0.8, -1.02], s: [0.55, 0.035, 0.14], c: "#e0a53a", rot: [0, 0.4, 0] })
+  ] }) : null,
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.2, 0.55, -1.4], s: [0.7, 1.1, 2.4], c: "#4f8a98" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.15, 1.13, -1.4], s: [0.85, 0.07, 2.5], c: "#eadcc2" }),
+  [-2.2, -1.4, -0.6].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [3.4, 0.4, z], r: 0.04, h: 0.8, c: "#8d909c" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [3.4, 0.82, z], r: 0.22, h: 0.09, c: "#c8483c" })
+  ] }, z)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.3, 1.45, -2], s: [0.4, 0.55, 0.4], c: "#b8bcc6" }),
+  [-1.55, 1.8].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 3.55, -2], s: [0.015, 0.8, 0.015], c: "#3b3440", ink: 0 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x, 3.05, -2], r: 0.24, r2: 0.08, h: 0.18, c: "#e0a53a" }),
+    powered ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x, 2.93, -2], r: 0.08, c: "#fff0a8" }) : null
+  ] }, x)),
+  [0, 1, 2].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [-1.5 + Math.sin(t * 4 + i * 2) * 0.3, 1.1 + Math.sin(t * 6 + i) * 0.12, -1.3 + Math.cos(t * 3 + i) * 0.2], r: 0.012, c: "#3b3440", ink: 0 }, i)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: decay * 9, area: [-3, 3, -2.5, 0.8] })
+] });
+const SafeRoom = ({ t, frame, decay, powered, day, fx }) => {
+  const supplies = day >= 25 ? 14 : day >= 15 ? 9 : day >= 10 ? 6 : 3;
+  return /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: day >= 15 ? blue : cream, children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { p: [2.1, 2.1, -3.95], w: 1.6, h: 1.3, sky: day >= 15 && day < 25 ? "#43558a" : "#a9d4ee", t }),
+    day === 15 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(props_namespaceObject.Rain, { t, p: [2.1, 2.1, -3.86], w: 1.5, h: 1.25 }) : null,
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.1, 0.28, -3.55], s: [1.9, 0.55, 0.75], c: "#8a5a36" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.1, 0.6, -3.53], s: [1.85, 0.12, 0.72], c: "#c8784a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { p: [-1.7, 0, -2.5], w: 1.7, d: 0.8 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [-1.7, 0, -3.15] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.75, 0.8, -2.35], s: [0.5, 0.03, 0.36], c: "#f4ead6", rot: [0, 0.15, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.45, 0.82, -2.3], s: [0.025, 0.025, 0.24], c: "#e0a53a", rot: [0, 0.9, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Candle, { p: [-2.35, 0.78, -2.55], lit: !powered, frame }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Radio, { p: [-1.05, 0.78, -2.7], on: day >= 15, frame }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Phone, { p: [-2, 0.8, -2.2], on: powered || day === 10, text: day === 7 ? "Call failed" : "No signal" }),
+    [0.5, 1.15, 1.8].map((y) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-4.1, y, -3.65], s: [1.9, 0.06, 0.55], c: "#b47c4e" }, y)),
+    [-5, -3.2].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.05, -3.65], s: [0.07, 2.1, 0.55], c: "#8a5a36" }, x)),
+    Array.from({ length: supplies }, (_, i) => {
+      const x = -4.85 + i % 6 * 0.3;
+      const y = 0.53 + Math.floor(i / 6) * 0.65;
+      return i % 3 === 0 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Bottle, { p: [x, y, -3.6] }, i) : /* @__PURE__ */ (0,jsx_runtime.jsx)(Can, { p: [x, y, -3.55], c: ["#c8483c", "#4fa3a0", "#e0a53a"][i % 3] }, i);
+    }),
+    day >= 10 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Crate, { p: [0.2, 0, -3.5], s: 0.7 }) : null,
+    day >= 25 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Crate, { p: [0.25, 0.5, -3.5], s: 0.55, ry: 0.2 }) : null,
+    day >= 7 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Pack, { p: [-0.7, 0, -3.55], ry: 0.2 }) : null,
+    day >= 10 ? [0, 1, 2].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Bottle, { p: [0.75 + i * 0.22, 0, -3.3] }, i)) : null,
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.1, 2.3, -3.96], s: [1.3, 0.9, 0.03], c: "#eadcc2" }),
+    [0, 1, 2, 3, 4].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.35 + i * 0.22, 2.3 + Math.sin(i * 2) * 0.22, -3.93], s: [0.18, 0.025, 0.01], c: i % 2 ? "#c8483c" : "#3f86b0", rot: [0, 0, Math.sin(i) * 0.8], ink: 0 }, i)),
+    Array.from({ length: Math.min(day, 30) }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.6 + i % 10 * 0.09 + Math.floor(i % 10 / 5) * 0.08, 2.75 - Math.floor(i / 10) * 0.3, -3.98], s: [0.022, 0.2, 8e-3], c: "#3b3440", rot: [0, 0, i % 5 === 4 ? 0.9 : 0.05], ink: 0 }, i)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Frame, { p: [3.9, 2.3, -3.97], w: 0.7, h: 0.55 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [4.3, 0, -3.95], children: /* @__PURE__ */ (0,jsx_runtime.jsx)(Cabinet, { p: [0, 0, 0.35], w: 1.1, h: 1.1, rows: 3 }) }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.3, 0.1, -1.7], s: [1.6, 0.2, 0.9], c: "#4f8a78", rot: [0, -0.35, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.8, 0.24, -1.85], s: [0.45, 0.12, 0.55], c: "#f4ead6", rot: [0, -0.35, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.012, -1.7], s: [3, 0.024, 2], c: "#9a5a48" }),
+    day >= 7 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [-0.9, 0.02, -1.6] }) : null,
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: decay * 5, area: [-3, 3, -2.2, 0.5] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Dust, { p: [2, 0.8, -3], t, n: 14 })
+  ] });
+};
+const Server = ({ t, frame, powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: grey, floor: tileTex, children: [
+  [-4.2, -2.5, -0.8, 0.9, 2.6, 4.3].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0, -3.3 + i % 2 * 0.15], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.2, 0], s: [1.25, 2.4, 0.7], c: "#3b4252" }),
+    Array.from({ length: 8 }, (_, r) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.3 + r * 0.27, 0.36], s: [1.1, 0.2, 0.02], c: "#565f74", ink: 6e-3 }),
+      [0, 1, 2].map((k) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.4 + k * 0.1, 0.3 + r * 0.27, 0.38], s: [0.045, 0.045, 0.01], c: rnd(i * 31 + r * 7 + k + Math.floor(frame / 9)) > 0.45 ? i > 2 || !powered ? "#ffb43a" : "#45f08c" : "#2b303c", ink: 0 }, k))
+    ] }, r))
+  ] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.45, -3], s: [11, 0.14, 0.4], c: "#8d909c" }),
+  [-3, -1, 1, 3].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 2.95, -3.2], s: [0.05, 0.9, 0.05], c: x < 0 ? "#e0a53a" : "#3f86b0", rot: [0, 0, 0.35] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [4, 0, -1.6], ry: -1 })
+] });
+const interiors_Plant = ({ t, frame, decay, powered, fx }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: grey, floor: tileTex, children: [
+  [-3.6, 3.6].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x, 1.5, -2.9], r: 0.85, h: 2.6, c: "#5f7f9c", ink: 0.025 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x, 2.8, -2.9], r: 0.85, s: [1, 0.3, 1], c: "#6f90ae" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x, 0.15, -2.9], r: 0.95, h: 0.3, c: "#3b4252" })
+  ] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [0, 3, -3.6], r: 0.16, h: 7, c: "#3f86b0", rot: [0, 0, Math.PI / 2] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [1.9, 1.9, -3.7], r: 0.11, h: 2.2, c: "#3f86b0" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [1.9, 1.5, -3.55], r: 0.22, h: 0.08, c: "#c8483c", rot: [Math.PI / 2, 0, 0] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.55, -2.9], s: [2.7, 1.1, 0.9], c: "#8fa0b4" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.13, -2.85], s: [2.8, 0.08, 1], c: "#596474" }),
+  [-0.8, 0, 0.8].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.65, -3.25], s: [0.72, 0.75, 0.1], c: "#3b4252" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [x, 1.68, -3.17], r: 0.28, h: 0.02, c: "#f6ecd8", rot: [Math.PI / 2, 0, 0] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [x, 1.68, -3.14], rotation: [0, 0, 0.8 - i * 0.6 + (i === 1 ? Math.sin(t * 0.5) * 0.5 : Math.sin(t * 6 + i) * 0.02)], children: /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.11, 0], s: [0.022, 0.24, 8e-3], c: "#c8483c", ink: 0 }) }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x - 0.2, 1.2, -2.6], s: [0.1, 0.05, 0.1], c: frame % 40 < 20 || !powered ? "#ffb43a" : "#45f08c" })
+  ] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [0.9, 0, -1.9], ry: 2.6 }),
+  fx === "memory" ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.99, 0.85, -2.05], s: [0.58, 0.55, 0.14], c: "#c8783a", rot: [0, 2.6, 0.04] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [0.45, 1.17, -2.6], steam: t })
+  ] }) : null,
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Mug, { p: [1.1, 1.17, -2.6] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.9, 1.19, -2.6], s: [0.4, 0.02, 0.3], c: "#f4ead6", rot: [0, 0.3, 0] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [4.8, 2.3, -3.95], s: [1, 0.6, 0.04], c: "#e0a53a" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [4.8, 2.3, -3.91], w: 0.92, h: 0.52, bg: "#e0a53a", text: "DAILY|CHECK LOG" })
+] });
+const Station = ({ t, frame, decay, powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: grey, floor: tileTex, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.4, -3.5], s: [10.5, 2.3, 0.9], c: "#3f86b0", ink: 0.025 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.85, -3.03], s: [10.5, 0.18, 0.02], c: "#e0a53a" }),
+  [-4.2, -2.6, 0.8, 2.4].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.75, -3.04], s: [1.2, 0.95, 0.03], c: "#2f3f6a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x - 0.2, 1.62, -3.02], s: [0.3, 0.55, 0.01], c: "#4a5a84", ink: 0 })
+  ] }, x)),
+  [-1.35, -0.55].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.2, -3.02], s: [0.76, 1.95, 0.04], c: "#bcc8d4" }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.03, -2.45], s: [11, 0.05, 0.3], c: "#f2c44a" }),
+  [-4.6, 4.6].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 2, -1.9], s: [0.4, 4, 0.4], c: "#e0a53a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.4, -1.9], s: [0.55, 0.8, 0.55], c: "#8d909c" })
+  ] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.4, 3.2, -2.4], s: [2.6, 0.8, 0.14], c: "#2d2a36" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [1.4, 3.2, -2.32], w: 2.45, h: 0.68, glow: true, bg: "#1f1d28", fg: "#ffc24a", text: powered ? "DEPARTURES|07:10  DELAYED|07:25  DELAYED" : "" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(props_Clock, { p: [-2.6, 3.2, -2.4], r: 0.3 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bench, { p: [-2.5, 0, -1.9] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bin, { p: [3.4, 0, -2.1], tipped: decay > 1 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Pack, { p: [2.3, 0, -1.3], ry: -0.5, c: "#8a4a5a" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.6, 0.5, -1.85], s: [0.4, 0.02, 0.3], c: "#f4ead6", rot: [0, 0.3, 0] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [t * 0.35 % 6 - 3, 0.04 + Math.abs(Math.sin(t * 4)) * 0.04, -0.9], s: [0.3, 0.012, 0.22], c: "#f4ead6", rot: [0, t * 2, 0] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: 6 + decay * 9, area: [-4, 4, -2.3, 1], t })
+] });
+const School = ({ t, frame, decay }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: cream, children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.15, -3.95], s: [4.3, 1.7, 0.08], c: "#8a5a36" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [0, 2.15, -3.9], w: 4.1, h: 1.52, bg: "#2f5c4a", fg: "#e8f4ea", text: "Monday|Homework: page 24|Test on Friday" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.24, -3.85], s: [4.2, 0.06, 0.14], c: "#8a5a36" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { p: [-4, 2.3, -3.95], w: 1.5, h: 1.4, t, curtains: false }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { p: [4, 2.3, -3.95], w: 1.5, h: 1.4, t, curtains: false }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(props_Clock, { p: [0, 3.4, -3.96] }),
+  [-2.6, 2.6].map((x) => [-2.7, -1.2, 0.2].map((z, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { p: [x, 0, z], w: 0.9, d: 0.6, h: 0.68, c: "#d9a86a" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Chair, { p: [x + (rnd(x + z) - 0.5) * decay * 0.3, 0, z + 0.55], ry: Math.PI + (rnd(z + x) - 0.5) * 0.8, c: "#c8483c" }),
+    i !== 1 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x - 0.1, 0.73, z], s: [0.4, 0.02, 0.28], c: "#f4ead6", rot: [0, rnd(i + x) - 0.5, 0] }) : /* @__PURE__ */ (0,jsx_runtime.jsx)(Books, { p: [x, 0.72, z], n: 3, seed: i })
+  ] }, `${x}${z}`))),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Pack, { p: [-1.8, 0, -1], ry: 0.6, c: "#3f6fb0" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [3.6, 1.35, -3.4], r: 0.3, c: "#4f8ab8" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.6, 0.5, -3.4], s: [0.9, 1, 0.5], c: "#9a6840" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: decay * 8, area: [-2, 2, -2.8, 0.5] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Dust, { p: [-2, 0.8, -2.5], t }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shaft, { p: [-2.6, 1.7, -2.6], w: 0.9 })
+] });
+const Mall = ({ t, frame, decay, powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: peach, floor: tileTex, children: [
+  [[-3.5, "FASHION"], [0, "BOOKS"], [3.5, "TOYS"]].map(([x, name], i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0, -3.9], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.15, 0], s: [2.8, 2.3, 0.1], c: i === 1 ? "#6f93b4" : "#8d909c" }),
+    i !== 1 ? Array.from({ length: 11 }, (_, k) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.2 + k * 0.2, 0.07], s: [2.8, 0.025, 0.02], c: "#6e7180", ink: 0 }, k)) : /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Books, { p: [-0.6, 0.6, 0.15], n: 9, seed: 5 }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Books, { p: [0.6, 1.3, 0.15], n: 9, seed: 9 })
+    ] }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.6, 0.05], s: [2.8, 0.55, 0.14], c: "#3b3440" }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Decal, { p: [0, 2.6, 0.13], w: 2.6, h: 0.46, bg: "#3b3440", fg: "#ffd98a", text: name })
+  ] }, name)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.45, -3.6], s: [11, 0.16, 0.6], c: "#eadcc2" }),
+  Array.from({ length: 22 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-5.2 + i * 0.5, 3.75, -3.35], s: [0.04, 0.5, 0.04], c: "#8d909c", ink: 5e-3 }, i)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [-2.8, 0.2, -1.8], r: 0.9, h: 0.4, c: "#cfc6da" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [-2.8, 0.42, -1.8], r: 0.78, h: 0.03, c: powered ? "#8fc3d8" : "#8a8a6a", ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [-2.8, 0.65, -1.8], r: 0.12, h: 0.55, c: "#cfc6da" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cyl, { p: [-2.8, 0.95, -1.8], r: 0.34, h: 0.09, c: "#cfc6da" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Bench, { p: [2.8, 0, -2] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Plant, { p: [4.7, 0, -2.4], h: 1.3, t, wilt: decay / 3 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.3, 0.14, -2.3], s: [0.45, 0.28, 0.35], c: "#e0a53a", rot: [0, 0.5, 0] }),
+  [-1.9, 1.9].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x + Math.sin(t + i) * 0.03, 2.95, -2.6], s: [0.55, 1.1, 0.03], c: i ? "#3f8f5c" : "#c8483c", rot: [0, 0, Math.sin(t * 1.2 + i) * 0.025] }, x)),
+  decay > 0 ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [0.8, 2.8 - t * 0.9 % 1 * 2.8, -1.6], r: 0.02, s: [1, 2, 1], c: "#8fd0f0" }) : null,
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: 4 + decay * 10, area: [-3.5, 3.5, -2.8, 1] })
+] });
+const Porch = ({ t, u, decay, fx }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.1, 1], s: [6, 0.2, 6], map: floorTex, ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.12, -12], s: [40, 0.2, 20], c: "#77728a", ink: 0 }),
+  [-1.95, 1.95].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.8, -2], s: [2.7, 3.6, 0.2], map: sage, ink: 0 }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3, -2], s: [1.3, 1.4, 0.2], map: sage, ink: 0 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Door, { p: [0, 0, -1.9], open: fx === "door" ? ease(0.25, 0.7, u) : 1 }),
+  [-7, -2.5, 2.5, 7].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0, -13], children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.6, 0], s: [3.6, 3.2, 1], c: ["#eadcc2", "#d8735a", "#7fa9b8", "#e6c27a"][i], ink: 0.035 }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.35, 0], s: [3.9, 0.3, 1.3], c: "#9c5a4a", ink: 0.03 }),
+    [-0.9, 0.9].map((w) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [w, 2.1, 0.53], s: [0.8, 0.9, 0.06], c: "#5a7ba6" }, w)),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.8, 0.53], s: [0.8, 1.6, 0.06], c: "#4a3a44" })
+  ] }, x)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Cabinet, { p: [-1.9, 0, -1.5], w: 0.9, h: 0.8, rows: 2 }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.9, 0.89, -1.5], s: [0.25, 0.04, 0.2], c: "#b8bcc6" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Frame, { p: [-1.9, 1.7, -1.86], w: 0.6, h: 0.75, c: "#bcd8e8" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.8, 1.9, -1.86], s: [1.1, 0.1, 0.06], c: "#8a5a36" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.55, 1.4, -1.8], s: [0.45, 0.95, 0.14], c: "#c8783a", rot: [0, 0, 0.05] }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.1, 1.5, -1.8], s: [0.4, 0.75, 0.14], c: "#596474" }),
+  [1.4, 1.65, 2, 2.25].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Ball, { p: [x, 0.07, -1.5 + i % 2 * 0.08], r: 0.09, s: [1.2, 0.8, 1.6], c: i < 2 ? "#3b3440" : "#c8483c" }, i)),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.012, -0.9], s: [1.2, 0.024, 0.8], c: "#9a5a48" }),
+  /* @__PURE__ */ (0,jsx_runtime.jsx)(Litter, { n: 4 + decay * 6, area: [-4, 4, -10, -3], t })
+] });
+const interior = (Scene, spots, focus = {}) => ({ Scene, spots, focus, bounds: { x: 4.6, y: 3.6, z: 7 } });
+const INTERIORS = {
+  bedroom: interior(
+    Bedroom,
+    { stand: [0.6, 0, -1], lie: [-2.28, -0.08, -0.3], sit: [-0.9, 0, 0.68], window: [0.9, 0, -2.6], right: [1.8, 0, -1.2] },
+    { clock: { p: [-2.9, 0.95, -1.62], h: 1 }, bed: { p: [-1.5, 0.8, -0.4], h: 2.4 }, window: { p: [0.95, 1.8, -4], h: 3 }, phone: { p: [-2.78, 0.76, -1.52], h: 0.7 } }
+  ),
+  living: interior(Living, { stand: [0.2, 0, -1.4], sit: [-2.45, 0, -2.05], right: [1, 0, -2.2] }, { tv: { p: [2.6, 1.3, -3.5], h: 1.9 }, sofa: { p: [-2.4, 0.8, -2.6], h: 2.4 } }),
+  kitchen: interior(
+    Kitchen,
+    { stand: [0.2, 0, -2.3], sink: [0.55, 0, -2.75], fridge: [-1.55, 0, -2.6], switch: [-1.45, 0, -2.7], cart: [-0.5, 0, -2] },
+    { tap: { p: [1.3, 1.3, -3.55], h: 1.2 }, bulb: { p: [0, 2.8, -2.6], h: 1.3 }, fridge: { p: [-2.9, 1.25, -3.4], h: 2.8 }, switch: { p: [-1.25, 1.35, -3.95], h: 0.8 } }
+  ),
+  market: interior(
+    Market,
+    { stand: [0, 0, -1.4], floor: [-1.3, 0, -2.2], cart: [-0.1, 0, -1.55], left: [-2, 0, -2.4] },
+    { shelf: { p: [0, 1.1, -3.6], h: 2.6 }, till: { p: [2.9, 1.1, -1.5], h: 1.7 }, dark: { p: [4, 1.2, -1.5], h: 2.2 } }
+  ),
+  diner: interior(Diner, { stand: [0, 0, -1.6], sit: [-2.2, 0, -1.2], right: [1.4, 0, -1.4] }, { table: { p: [-1.55, 0.85, -1.3], h: 1.7 }, booth: { p: [2.5, 1, -2.8], h: 2.4 } }),
+  saferoom: interior(
+    SafeRoom,
+    { stand: [0.3, 0, -1.5], desk: [-1.7, 0, -2.95], floor: [0.7, 0, -1.6], seat: [2.1, 0.18, -3.1], door: [3.4, 0, -2.6], shelf: [-3.6, 0, -2.6] },
+    { desk: { p: [-1.7, 0.85, -2.5], h: 1.6 }, shelf: { p: [-4.1, 1.15, -3.6], h: 2.3 }, radio: { p: [-1.05, 0.95, -2.7], h: 0.9 }, tally: { p: [-2.15, 2.45, -3.95], h: 1.4 }, window: { p: [2.1, 2.1, -3.9], h: 2.2 }, candle: { p: [-2.35, 1, -2.55], h: 1 } }
+  ),
+  server: interior(Server, { stand: [0, 0, -1.4] }, { racks: { p: [0.9, 1.3, -3], h: 2.8 } }),
+  plant: interior(interiors_Plant, { stand: [-2, 0, -1.6] }, { gauges: { p: [0, 1.6, -3.2], h: 1.6 } }),
+  station: interior(Station, { stand: [0.3, 0, -1.3], sit: [-2.5, 0, -1.65], edge: [0.6, 0, -2.2] }, { board: { p: [1.4, 3.1, -2.4], h: 2 }, tunnel: { p: [3, 1.2, -3.3], h: 3 } }),
+  school: interior(School, { stand: [0, 0, -1.6], door: [-1.2, 0, 0], desk: [1.6, 0, -1.2] }, { desk: { p: [-2.6, 0.75, -1.2], h: 1.1 }, board: { p: [0, 2.2, -3.9], h: 2.6 } }),
+  mall: interior(Mall, { stand: [0, 0, -1.2], left: [-1, 0, -2.6] }, { fountain: { p: [-2.8, 0.6, -1.8], h: 2 }, shops: { p: [0, 1.6, -3.9], h: 3.6 } }),
+  porch: interior(Porch, { stand: [0, 0, -3.2], door: [0, 0, -1.1] }, { out: { p: [0, 1.4, -8], h: 4 } })
+};
+
+;// ./src/environments/sets.ts
+
+
+
+
+const SETS = { ...INTERIORS, ...EXTERIORS, ...INSERTS };
+
+;// ./src/lib/looks.ts
+
+const LOOKS = {
+  ColdOpen: { day: 0, sun: 2.1, sunColor: "#ffc978", hemi: 2.1, sky: "#aebcff", ground: "#d99a72", bg: ["#5f9bdc", "#ffe0bc"], powered: true, decay: 0 },
+  Day01: { day: 1, sun: 2.1, sunColor: "#ffd090", hemi: 2.1, sky: "#b9c6ff", ground: "#d99a72", bg: ["#5f9bdc", "#ffe0bc"], powered: true, decay: 0 },
+  Day03: { day: 3, sun: 2, sunColor: "#fff0d0", hemi: 2.2, sky: "#cfe0ff", ground: "#c9b090", bg: ["#4f9be0", "#d8eefa"], powered: true, decay: 0 },
+  Day07: { day: 7, sun: 2, sunColor: "#ffb870", hemi: 1.9, sky: "#a8acd8", ground: "#c08a70", bg: ["#6a7fb8", "#f2c4a0"], powered: true, decay: 0 },
+  Day10: { day: 10, sun: 1.1, sunColor: "#d8e0f0", hemi: 2, sky: "#9aaac8", ground: "#8a8078", bg: ["#6f809a", "#c8ced8"], powered: false, decay: 1 },
+  Day15: { day: 15, sun: 0.8, sunColor: "#ffb070", hemi: 1.7, sky: "#7888c0", ground: "#70586a", bg: ["#2f3f6a", "#a0809a"], powered: false, decay: 1 },
+  Day20: { day: 20, sun: 1, sunColor: "#e0d8c8", hemi: 1.9, sky: "#9aa0b0", ground: "#807868", bg: ["#7a8494", "#d0ccc4"], powered: false, decay: 2 },
+  Day25: { day: 25, sun: 2, sunColor: "#ffd898", hemi: 2, sky: "#bcccf8", ground: "#c89870", bg: ["#6aa8dc", "#ffe8c0"], powered: false, decay: 2 },
+  Day30: { day: 30, sun: 1.8, sunColor: "#ff9a50", hemi: 1.8, sky: "#8a80c8", ground: "#b86a60", bg: ["#4a3a78", "#ffb070"], powered: false, decay: 3 }
+};
 
 ;// ./src/timeline/narration.json
 const narration_namespaceObject = /*#__PURE__*/JSON.parse('[{"start":0,"end":1.69,"text":"Imagine waking up tomorrow…"},{"start":3.41,"end":5.88,"text":"You walk outside, and nobody is there."},{"start":6.49,"end":7.55,"text":"No cars moving."},{"start":7.84,"end":8.96,"text":"No people walking."},{"start":9.39,"end":10.32,"text":"No voices."},{"start":10.6,"end":11.46,"text":"No messages."},{"start":12.05,"end":13.31,"text":"Every house is empty."},{"start":13.79,"end":15.3,"text":"Every street is silent."},{"start":16.13,"end":18.08,"text":"At first, you might think it’s a dream."},{"start":18.67,"end":20.76,"text":"But then you realize something terrifying."},{"start":21.38,"end":22.8,"text":"You’re completely alone."},{"start":23.38,"end":26.82,"text":"No family. No friends. No emergency services."},{"start":27.29,"end":28.73,"text":"And nobody is coming to help."},{"start":29.53,"end":35.34,"text":"So, what would actually happen if every other person on Earth suddenly disappeared?"},{"start":36.23,"end":36.91,"text":"Let’s find out."},{"start":37.48,"end":38.33,"text":"DAY 1 — THE SILENCE"},{"start":39.1,"end":40.24,"text":"You wake up in your bedroom."},{"start":40.73,"end":43.38,"text":"Your phone still works, but nobody answers your calls."},{"start":43.94,"end":44.96,"text":"You turn on the television."},{"start":45.49,"end":50.06,"text":"Every channel is either showing prerecorded content or broadcasting an empty studio."},{"start":50.76,"end":51.59,"text":"You walk outside."},{"start":52.17,"end":55.85,"text":"Cars are parked in the streets. Shops are open. Lights are still on."},{"start":56.34,"end":58.6,"text":"But there isn’t a single person anywhere."},{"start":59.32,"end":60.94,"text":"You begin searching nearby houses."},{"start":61.5,"end":61.94,"text":"Nothing."},{"start":62.73,"end":64.85,"text":"For the first few hours, you might feel excited."},{"start":65.34,"end":68.13,"text":"No school. No work. No responsibilities."},{"start":68.67,"end":70.33,"text":"But that excitement doesn’t last."},{"start":70.83,"end":73.41,"text":"Because eventually, one question enters your mind."},{"start":74.13,"end":76.06,"text":"What if everyone is really gone?"},{"start":77.18,"end":77.92,"text":"DAY 3 — THE WORLD STARTS CHANGING"},{"start":78.52,"end":80.04,"text":"You begin exploring."},{"start":80.84,"end":81.78,"text":"Supermarkets are full of food."},{"start":82.25,"end":83.91,"text":"Restaurants are abandoned."},{"start":84.15,"end":87.31,"text":"Vehicles are available everywhere."},{"start":87.98,"end":88.75,"text":"But there’s a problem."},{"start":89.37,"end":92.38,"text":"Modern cities depend on people constantly maintaining them."},{"start":92.92,"end":94.79,"text":"Electricity networks require monitoring."},{"start":95.29,"end":96.94,"text":"Water systems require maintenance."},{"start":97.47,"end":100.29,"text":"Communication networks need functioning equipment and power."},{"start":100.95,"end":103.06,"text":"You might still have electricity and running water."},{"start":103.47,"end":105.59,"text":"But you cannot assume they’ll last forever."},{"start":106.25,"end":109.97,"text":"You begin collecting essential supplies and searching for a safe place to stay."},{"start":110.58,"end":114.16,"text":"For the first time, survival becomes your only responsibility."},{"start":115.22,"end":117.71,"text":"DAY 7 — NO ONE IS COMING"},{"start":118.53,"end":119.48,"text":"A week has passed."},{"start":119.93,"end":123.77,"text":"You’ve tried calling emergency numbers, sending messages, and searching online."},{"start":124.28,"end":124.73,"text":"Nothing."},{"start":125.39,"end":130.33,"text":"You start realizing that even the most advanced technology cannot replace the people operating it."},{"start":130.99,"end":132.93,"text":"Your biggest problem isn’t finding food."},{"start":133.37,"end":134.34,"text":"It’s uncertainty."},{"start":134.96,"end":136.61,"text":"How long will the electricity last?"},{"start":137.06,"end":138.41,"text":"Will the water supply continue?"},{"start":138.95,"end":140.49,"text":"What happens when something breaks?"},{"start":140.98,"end":141.95,"text":"And most importantly…"},{"start":142.44,"end":144.6,"text":"Are you really the only person left?"},{"start":145.62,"end":148.34,"text":"DAY 10 — THE FIRST BIG PROBLEM"},{"start":149.09,"end":151.66,"text":"You wake up and discover that the power is gone."},{"start":152.16,"end":153.91,"text":"Your refrigerator is no longer working."},{"start":154.36,"end":155.43,"text":"The lights don’t turn on."},{"start":155.84,"end":157.32,"text":"Your phone battery is running low."},{"start":157.93,"end":161.55,"text":"You can no longer depend on the systems that made everyday life comfortable."},{"start":162.02,"end":164.5,"text":"You begin prioritizing basic necessities."},{"start":165.11,"end":166.07,"text":"Clean drinking water."},{"start":166.67,"end":168.75,"text":"Food that doesn’t require refrigeration."},{"start":169.36,"end":170.55,"text":"A secure place to sleep."},{"start":171.23,"end":175.02,"text":"And a reliable way to communicate, if any network remains available."},{"start":175.87,"end":177.34,"text":"The world hasn’t disappeared."},{"start":178.02,"end":181.33,"text":"But the world you knew is slowly becoming unusable."},{"start":182.23,"end":184.96,"text":"DAY 15 — THE PSYCHOLOGICAL EFFECT"},{"start":185.66,"end":187.65,"text":"Something unexpected begins happening."},{"start":188.25,"end":190.5,"text":"You miss ordinary human interactions."},{"start":191.08,"end":192.6,"text":"You miss hearing someone complain."},{"start":193.3,"end":196.53,"text":"You miss conversations that once seemed completely unimportant."},{"start":197.24,"end":200.19,"text":"You turn on the radio just to hear another human voice."},{"start":200.94,"end":203.69,"text":"Even prerecorded broadcasts begin to feel comforting."},{"start":204.42,"end":207.16,"text":"Because survival isn’t only about physical needs."},{"start":207.8,"end":209.18,"text":"Human beings are social."},{"start":209.78,"end":213.21,"text":"And living without other people changes how you experience the world."},{"start":213.96,"end":215.98,"text":"The silence becomes harder to ignore."},{"start":216.85,"end":219.93,"text":"DAY 20 — THE CITY IS NO LONGER THE SAME"},{"start":220.61,"end":223.16,"text":"You explore places you once visited every day."},{"start":223.75,"end":224.45,"text":"Schools."},{"start":224.72,"end":225.61,"text":"Shopping malls."},{"start":225.88,"end":226.6,"text":"Restaurants."},{"start":226.83,"end":227.66,"text":"Train stations."},{"start":228.29,"end":229.43,"text":"Everything is still there."},{"start":230.12,"end":233.29,"text":"But without people, these places feel completely different."},{"start":234.26,"end":235.68,"text":"You begin to understand something."},{"start":236.35,"end":239.52,"text":"A city isn’t just made of buildings, roads, and machines."},{"start":240.06,"end":242.81,"text":"It’s made of millions of people keeping everything running."},{"start":243.47,"end":246.44,"text":"And without them, even the biggest cities become fragile."},{"start":247.15,"end":251.12,"text":"You start thinking about leaving the city and finding a more sustainable place to live."},{"start":252.06,"end":254.6,"text":"DAY 25 — A NEW WAY OF LIVING"},{"start":255.3,"end":257.53,"text":"Your priorities have completely changed."},{"start":258.1,"end":261.24,"text":"You no longer care about expensive possessions or entertainment."},{"start":261.86,"end":263.92,"text":"You care about things that keep you alive."},{"start":264.53,"end":265.01,"text":"Water."},{"start":265.38,"end":265.9,"text":"Food."},{"start":266.17,"end":266.78,"text":"Shelter."},{"start":267.32,"end":268.6,"text":"Basic medical supplies."},{"start":268.99,"end":270.06,"text":"Reliable tools."},{"start":270.74,"end":272.07,"text":"You establish routines."},{"start":272.5,"end":273.8,"text":"You monitor your supplies."},{"start":274.34,"end":277.92,"text":"You look for ways to preserve food and maintain access to clean water."},{"start":278.68,"end":282.67,"text":"Every decision matters because there is nobody else to solve your problems."},{"start":283.28,"end":285.37,"text":"You are responsible for everything."},{"start":286.46,"end":288.73,"text":"DAY 30 — THE REALIZATION"},{"start":289.34,"end":290.54,"text":"Thirty days have passed."},{"start":291.06,"end":294.8,"text":"You wake up, look outside, and see the same empty streets."},{"start":295.49,"end":298.28,"text":"But you’re no longer the same person who woke up on Day 1."},{"start":298.98,"end":300.8,"text":"You’ve learned to live without electricity."},{"start":301.36,"end":302.98,"text":"You’ve learned to manage your supplies."},{"start":303.53,"end":307.2,"text":"You’ve learned that comfort and survival are two very different things."},{"start":307.88,"end":310.31,"text":"But there’s one problem you still cannot solve."},{"start":311.06,"end":313.11,"text":"You don’t know if anyone else is alive."},{"start":313.81,"end":317.33,"text":"And that uncertainty may be harder to live with than anything else."},{"start":318.06,"end":321.38,"text":"Because after thirty days, you’ve discovered something important."},{"start":322.09,"end":324.64,"text":"Human civilization isn’t simply technology."},{"start":325.29,"end":328.64,"text":"It isn’t buildings, roads, or machines."},{"start":329.22,"end":330.76,"text":"It’s people."},{"start":331.19,"end":332.3,"text":"People maintaining systems."},{"start":332.89,"end":334.98,"text":"People helping each other."},{"start":335.58,"end":336.35,"text":"People making ordinary life possible."},{"start":337.65,"end":339.44,"text":"And without them…"},{"start":340.05,"end":342.07,"text":"The world may still look the same."},{"start":342.76,"end":344.43,"text":"But it is no longer the same world."},{"start":344.96,"end":346.54,"text":"This is Survival Logic."},{"start":346.99,"end":348.37,"text":"Smart decisions under pressure, one story at a time."}]');
@@ -87210,307 +88165,382 @@ const sectionTiming = (section) => {
   return { from, frames: to - from, shotStarts };
 };
 
-;// ./src/scenes/ColdOpen.tsx
+;// ./src/components/acting.ts
 
 
-
-
-
-
-
-
-
-
-
-
-
-const CUTS = SHOT_STARTS.slice(0, 10);
-const ColdOpen = () => {
-  const frame = (0,esm.useCurrentFrame)();
-  const { width, height } = (0,esm.useVideoConfig)();
-  let n = 0;
-  while (n < 8 && frame >= CUTS[n + 1]) n++;
-  const f = frame - CUTS[n];
-  const u = f / (CUTS[n + 1] - CUTS[n]);
-  const t = f / 24;
-  const k = ease(0, 1, u);
-  const blink = frame % 70 < 4 ? 0 : 1;
-  let pos = [0, 2, 0];
-  let aim = [0, 1, -20];
-  let fov = 35;
-  let roll = 0;
-  let tip = 0;
-  let root = null;
-  let look = { view: "front", eye: blink };
-  let light = 2.1;
-  const room = n === 0;
-  if (n === 0) {
-    root = [-2.15, -0.3, -0.2];
-    look = { view: "front", rot: -1.05, eye: t < 1.3 ? 0 : ease(1.3, 1.9, t) };
-    pos = mixV([-1.7, 1.45, 2.9], [-1.85, 1.3, 2.3], k);
-    aim = [-2.05, 0.98, -0.2];
-    fov = 22;
-  } else if (n === 1) {
-    root = [0.7, 0, -9.2];
-    look = { view: "back", door: ease(0.2, 0.9, t) * (1 - ease(1.6, 2.4, t)) };
-    pos = mixV([0.7, 1.7, -3.6], [0.7, 1.7, -6.6], k);
-    aim = [0.7, 1.3, -20];
-    fov = 40;
-  } else if (n === 2) {
-    const x = mix(-1.5, 2.5, k);
-    pos = [x, 7, -5];
-    aim = [x + 0.5, 0, -18];
-    fov = 45;
-  } else if (n === 3) {
-    const move = ease(0.35, 0.65, u);
-    pos = mixV([3.9, 1.7, -9.7], [4.5, 1.8, -9.9], move);
-    aim = mixV([4.38, 1.05, -11.1], [4.73, 1, -10.9], move);
-    fov = 30;
-  } else if (n === 4) {
-    root = [-1.8, 0, -14];
-    look = { view: "front", turn: mix(0.7, -0.8, ease(1, 2, t)), eye: blink };
-    pos = mixV([4.5, 1.9, -9], [3.5, 1.8, -10.5], k);
-    aim = [-3.4, 1.4, -15.5];
-    fov = 40;
-  } else if (n === 5) {
-    root = [0.7, 0, -12];
-    look = { view: "front", eye: blink, mood: t < 2.4 ? "smile" : t < 3.4 ? "neutral" : "worried" };
-    pos = mixV([0.7, 1.5, -8.2], [0.7, 1.5, -9.2], k);
-    aim = [0.7, 1.35, -12];
-    fov = 30;
-    light = 2.1 - 1.2 * ease(2, 3.5, t);
-  } else if (n === 6) {
-    root = [0.7, 0, -15];
-    const step = Math.floor(t / 1.2) % 4;
-    look = step === 2 ? { view: "back" } : { view: "front", turn: [0, 0.8, 0, -0.8][step], mood: "worried" };
-    pos = mixV([0.7, 9, -8], [0.7, 19, -7], k);
-    aim = [0.7, 0, -15.5];
-    roll = 0.17 * k;
-    fov = 40;
-    tip = 0.7;
-  } else if (n === 7) {
-    root = [0.7, 0, -13];
-    look = { view: "front", turn: Math.sin(t * 3) * 0.8, mood: "worried", eye: blink };
-    pos = mixV([0.9, 0.7, -10.6], [0.8, 0.85, -11.1], k);
-    aim = [0.7, 1.6, -13];
-    roll = 0.087;
-    fov = 34;
-  } else {
-    root = [0.2, 14, -9.3];
-    look = { view: "back" };
-    pos = mixV([0.9, 16, -5.5], [4, 22, 9], k);
-    aim = mixV([0.5, 14.8, -16], [0.7, 9, -35], k);
-    fov = 40;
+const mid = (a, b, bx = 0, by = 0) => [(a[0] + b[0]) / 2 + bx, (a[1] + b[1]) / 2 + by];
+const rig = (o = {}, side = false) => {
+  const hip = o.hip ?? [0, 2.85];
+  const neck = [hip[0] + (o.lean ?? 0), hip[1] - 1.8];
+  const head = [neck[0] + (o.lean ?? 0) * 0.35, neck[1] - 1.1 + (o.drop ?? 0)];
+  const sx = side ? 0 : 0.43;
+  const sh = (s) => [neck[0] + s * sx, neck[1] + 0.42];
+  const handL = o.handL ?? [side ? -0.08 : -1.1, 3.05];
+  const handR = o.handR ?? [side ? 0.08 : 1.1, 3.05];
+  const footL = o.footL ?? [side ? -0.05 : -0.45, 4.6];
+  const footR = o.footR ?? [side ? 0.08 : 0.45, 4.6];
+  return {
+    hip,
+    neck,
+    head,
+    tilt: o.tilt ?? 0,
+    handL,
+    handR,
+    footL,
+    footR,
+    elbowL: o.elbowL ?? mid(sh(-1), handL, side ? -0.15 : -0.25, 0.05),
+    elbowR: o.elbowR ?? mid(sh(1), handR, side ? -0.15 : 0.25, 0.05),
+    kneeL: o.kneeL ?? mid([hip[0] - (side ? 0 : 0.28), hip[1]], footL, side ? 0 : -0.04),
+    kneeR: o.kneeR ?? mid([hip[0] + (side ? 0 : 0.28), hip[1]], footR, side ? 0 : 0.04)
+  };
+};
+const gait = (ph, dir, run, side) => {
+  const A = run ? 1.15 : 0.75;
+  const foot = (p) => side ? [Math.cos(p) * A * dir, 4.6 - Math.max(Math.sin(p), 0) * (run ? 1.2 : 0.5)] : [0, 4.6 - Math.max(Math.sin(p), 0) * 0.45];
+  const l = foot(ph);
+  const r = foot(ph + Math.PI);
+  const bob = Math.abs(Math.sin(ph)) * (run ? 0.22 : 0.11);
+  const knee = (f, lift) => side ? [f[0] * 0.5 + dir * (0.18 + (4.6 - f[1]) * 0.55), 3.65 - lift * 0.3 - bob] : [0, 3.7 - lift * 0.4];
+  const kl = knee(l, 4.6 - l[1]);
+  const kr = knee(r, 4.6 - r[1]);
+  if (!side) {
+    const s = Math.sin(ph) * 0.2;
+    return { hip: [0, 2.85 - bob], footL: [-0.42, l[1]], footR: [0.42, r[1]], kneeL: [-0.4, kl[1]], kneeR: [0.4, kr[1]], handL: [-1.05, 2.95 - s - bob], handR: [1.05, 2.95 + s - bob] };
   }
-  const fade = n === 8 ? ease(0.85, 1, u) : 0;
-  return /* @__PURE__ */ (0,jsx_runtime.jsxs)(esm.AbsoluteFill, { style: { background: "linear-gradient(#5f9bdc 0%, #ffe0bc 45%, #ffe9d0 100%)" }, children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsxs)(ThreeCanvas, { width, height, shadows: true, flat: true, camera: { fov: 30, near: 0.1, far: 220 }, children: [
-      /* @__PURE__ */ (0,jsx_runtime.jsx)(CameraRig_Camera, { pos, aim, fov, roll }),
-      /* @__PURE__ */ (0,jsx_runtime.jsx)("fog", { attach: "fog", args: ["#e9d6d2", 35, 170] }),
-      /* @__PURE__ */ (0,jsx_runtime.jsx)("hemisphereLight", { args: ["#aebcff", "#d99a72", 2.1] }),
-      /* @__PURE__ */ (0,jsx_runtime.jsx)(Sun, { power: light }),
-      room ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Room, {}) : null,
-      /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [0, room ? 0 : 10, 0], children: /* @__PURE__ */ (0,jsx_runtime.jsx)(City, {}) }),
-      room ? null : /* @__PURE__ */ (0,jsx_runtime.jsx)(Props, { red: t > 1.6, porch: n === 4, rooftop: n === 8 }),
-      n === 1 ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-        /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.35, 1.5, -8], s: [0.5, 3, 0.25], c: "#9a5f38" }),
-        /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.75, 1.5, -8], s: [0.5, 3, 0.25], c: "#9a5f38" }),
-        /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 3.1, -8], s: [2.6, 0.4, 0.25], c: "#9a5f38" })
-      ] }) : null,
-      root ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Person, { root, look, cam: pos, tip }) : null
-    ] }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.AbsoluteFill, { style: { background: "#000", opacity: fade } })
-  ] });
+  const swing = Math.cos(ph) * (run ? 1.05 : 0.7) * dir;
+  const hy = run ? 2 : 2.95;
+  return {
+    hip: [0, 2.85 - bob],
+    lean: (run ? 0.45 : 0.14) * dir,
+    footL: l,
+    footR: r,
+    kneeL: kl,
+    kneeR: kr,
+    handL: [-swing, hy - Math.abs(swing) * 0.25],
+    handR: [swing, hy - Math.abs(swing) * 0.25],
+    elbowL: [-swing * 0.35 - dir * 0.28, 2.25],
+    elbowR: [swing * 0.35 - dir * 0.28, 2.25]
+  };
+};
+const ACTIONS = {
+  stand: ({ t }) => ({ rig: rig({ lean: Math.sin(t * 0.7) * 0.03, handL: [-1.1, 3.05 + Math.sin(t * 1.9) * 0.03], handR: [1.1, 3.05 + Math.sin(t * 1.9) * 0.03] }) }),
+  back: (c) => ({ ...ACTIONS.stand(c), view: "back" }),
+  look: ({ t }) => ({ rig: rig({ tilt: Math.sin(t * 1.3) * 0.07, lean: Math.sin(t * 1.3) * 0.08 }), turn: Math.sin(t * 1.7) * 0.75 }),
+  lookUp: () => ({ rig: rig({ tilt: -0.12, drop: -0.08 }), turn: 0.3, gazeY: -1 }),
+  down: () => ({ rig: rig({ tilt: 0.08, drop: 0.22, lean: 0.05, handL: [-0.85, 3.1], handR: [0.85, 3.1] }), gazeY: 1 }),
+  turnL: () => ({ rig: rig(), turn: -0.75 }),
+  turnR: () => ({ rig: rig(), turn: 0.75 }),
+  walk: ({ phase, dir }) => ({ rig: rig(gait(phase, dir, false, true), true), view: "side" }),
+  walkAway: ({ phase }) => ({ rig: rig(gait(phase, 1, false, false)), view: "back" }),
+  walkIn: ({ phase }) => ({ rig: rig(gait(phase, 1, false, false)) }),
+  run: ({ phase, dir }) => ({ rig: rig(gait(phase, dir, true, true), true), view: "side" }),
+  lie: ({ t }) => ({ rig: rig({ handL: [-0.8, 2.9], handR: [0.8, 2.9 + Math.sin(t * 1.6) * 0.05] }), rot: -1.2 }),
+  sleep: (c) => ({ ...ACTIONS.lie(c), eye: 0 }),
+  wake: ({ t }) => ({ rig: rig({ handL: [-1.3, 0.2], handR: [1.45, -0.2 + Math.sin(t * 3) * 0.1], elbowL: [-1.5, 1.5], elbowR: [1.6, 1.3], tilt: 0.08 }), rot: -1.05, mouth: 0.7, eye: 0.4 }),
+  sit: ({ t }) => ({ rig: rig({ hip: [0, 3.3], footL: [-0.75, 4.6], footR: [0.75, 4.6], kneeL: [-1.05, 3.35], kneeR: [1.05, 3.35], handL: [-0.65, 3.3], handR: [0.65, 3.3 + Math.sin(t * 1.5) * 0.04], drop: Math.sin(t * 1.5) * 0.02 }) }),
+  sitSide: ({ dir }) => ({ rig: rig({ footL: [1.2 * dir, 4.55], footR: [1.35 * dir, 4.6], kneeL: [1.15 * dir, 2.95], kneeR: [1.3 * dir, 2.95], handL: [0.8 * dir, 2.75], handR: [0.95 * dir, 2.75] }, true), view: "side" }),
+  floor: () => ({ rig: rig({ hip: [0, 4.3], footL: [-1.35, 4.6], footR: [1.35, 4.6], kneeL: [-0.95, 3.85], kneeR: [0.95, 3.85], handL: [-0.6, 4], handR: [0.6, 4], drop: 0.1 }) }),
+  hug: ({ t }) => ({ rig: rig({ hip: [0, 4.2], lean: 0.1, drop: 0.35 + Math.sin(t * 1.2) * 0.03, footL: [-0.35, 4.6], footR: [0.35, 4.6], kneeL: [-0.6, 3.15], kneeR: [0.6, 3.15], handL: [0.25, 3.6], handR: [-0.25, 3.7], elbowL: [-1.05, 3.4], elbowR: [1.05, 3.4] }), gazeY: 1 }),
+  kneel: ({ t }) => ({ rig: rig({ hip: [0, 3.75], lean: 0.15, footL: [-0.85, 4.6], footR: [0.85, 4.6], kneeL: [-0.45, 4.55], kneeR: [0.45, 4.55], handL: [-0.55 + Math.sin(t * 2.2) * 0.3, 3.95], handR: [0.55 + Math.sin(t * 2.2 + 2) * 0.3, 3.95], drop: 0.18 }), gazeY: 1 }),
+  stretch: () => ({ rig: rig({ handL: [-1.5, -0.4], handR: [1.5, -0.4], elbowL: [-1.6, 0.9], elbowR: [1.6, 0.9], tilt: -0.08, drop: -0.1 }), mouth: 0.9, eye: 0 }),
+  // phone held in front of the chest, eyes on the screen
+  phone: ({ t }) => ({ rig: rig({ handR: [0.55, 1.95 + Math.sin(t * 1.4) * 0.03], elbowR: [1.15, 2.3], drop: 0.15 }), held: "phone", gazeY: 1, turn: 0.25 }),
+  call: ({ t }) => ({ rig: rig({ handR: [0.95, 0.2], elbowR: [1.6, 1.55], tilt: 0.1 + Math.sin(t) * 0.03 }), held: "phone" }),
+  remote: ({ t, dir }) => ({ rig: { ...ACTIONS.sitSide({ t, dir, phase: 0 }).rig, handR: [1.55 * dir, 2], elbowR: [0.75 * dir, 2.35] }, view: "side", held: "remote" }),
+  reach: ({ dir }) => ({ rig: rig({ lean: 0.18 * dir, handR: [1.75 * dir, 1.7], elbowR: [1 * dir, 1.9] }), turn: 0.6 * dir }),
+  press: ({ t, dir }) => ({ rig: rig({ lean: 0.15 * dir, handR: [(1.7 + Math.max(Math.sin(t * 6), 0) * 0.12) * dir, 1.35], elbowR: [1.05 * dir, 2] }), turn: 0.6 * dir }),
+  knock: ({ t, dir }) => ({ rig: rig({ lean: 0.1 * dir, handR: [(1.35 + Math.abs(Math.sin(t * 9)) * 0.35) * dir, 0.95], elbowR: [1.2 * dir, 2] }), turn: 0.65 * dir }),
+  peer: () => ({ rig: rig({ lean: 0.55, drop: 0.12, handL: [-0.6, 3.2], handR: [1.4, 2.9] }), turn: 0.6 }),
+  shout: ({ t }) => ({ rig: rig({ handL: [-0.75, 0.55], handR: [0.75, 0.55], elbowL: [-1.55, 1.8], elbowR: [1.55, 1.8], tilt: -0.06, lean: Math.sin(t * 2) * 0.1 }), mouth: 0.6 + Math.sin(t * 7) * 0.4 }),
+  arms: ({ t }) => ({ rig: rig({ handL: [-2.2, 1.2 + Math.sin(t * 5) * 0.15], handR: [2.2, 1.2 - Math.sin(t * 5) * 0.15], lean: Math.sin(t * 2.5) * 0.15 }) }),
+  spin: ({ t }) => {
+    const k = Math.floor(t * 2.6) % 4;
+    return { ...ACTIONS.arms({ t, dir: 1, phase: 0 }), view: k === 2 ? "back" : "front", turn: k === 1 ? 0.9 : k === 3 ? -0.9 : 0 };
+  },
+  hold: ({ t }) => ({ rig: rig({ handR: [0.75, 2.2 + Math.sin(t * 1.3) * 0.05], handL: [-0.4, 2.35], elbowR: [1.2, 2.25], elbowL: [-1.1, 2.3], drop: 0.1 }), held: "tin", gazeY: 1 }),
+  compare: ({ t }) => ({ rig: rig({ handL: [-1, 2 - Math.sin(t * 1.5) * 0.25], handR: [1, 2 + Math.sin(t * 1.5) * 0.25], drop: 0.12 }), held: "tin", turn: Math.sin(t * 1.5) * 0.5, gazeY: 1 }),
+  cup: ({ t }) => ({ rig: { ...ACTIONS.sit({ t, dir: 1, phase: 0 }).rig, handR: [0.45, 2.35], elbowR: [1.15, 2.8] }, held: "cup" }),
+  map: ({ t }) => ({ rig: rig({ handL: [-0.8, 2.05], handR: [0.85, 2.05], elbowL: [-1.2, 2.3], elbowR: [1.2, 2.3], drop: 0.12 }), held: "paper", gazeY: 1, turn: Math.sin(t * 1.1) * 0.3 }),
+  write: ({ t }) => ({ rig: { ...ACTIONS.sit({ t, dir: 1, phase: 0 }).rig, handR: [0.35 + Math.sin(t * 9) * 0.1, 2.7], elbowR: [1.1, 2.75] }, held: "pencil", gazeY: 1 }),
+  wind: ({ t }) => ({ rig: rig({ hip: [0, 3.75], footL: [-0.85, 4.6], footR: [0.85, 4.6], kneeL: [-0.45, 4.55], kneeR: [0.45, 4.55], handL: [0.55, 3.35], handR: [1.25 + Math.cos(t * 8) * 0.22, 3.2 + Math.sin(t * 8) * 0.22], drop: 0.15 }), gazeY: 1, turn: 0.4 }),
+  carry: ({ t }) => ({ rig: rig({ handR: [1, 3 + Math.sin(t * 2) * 0.03], lean: -0.12 }), held: "bag" }),
+  push: ({ phase, dir }) => ({ rig: rig({ ...gait(phase, dir, false, true), lean: 0.3 * dir, handL: [1.45 * dir, 2.1], handR: [1.6 * dir, 2.1], elbowL: [0.6 * dir, 2.25], elbowR: [0.75 * dir, 2.25] }, true), view: "side" }),
+  flinch: () => ({ rig: rig({ lean: -0.35, handL: [-1, 1.4], handR: [1, 1.4], elbowL: [-1.3, 2.2], elbowR: [1.3, 2.2], drop: -0.12 }), turn: 0.8 }),
+  sleeves: ({ t }) => ({ rig: rig({ handL: [0.6, 2.25 + Math.sin(t * 6) * 0.15], handR: [-0.2, 2.4], elbowL: [-1.1, 2.4], elbowR: [1.1, 2.4] }), gazeY: 1 }),
+  pack: ({ t }) => ({ rig: rig({ handL: [-0.5, 1.1 + Math.sin(t * 3) * 0.1], handR: [0.5, 1.1], elbowL: [-1.4, 1.8], elbowR: [1.4, 1.8] }) }),
+  breathe: ({ t }) => ({ rig: rig({ drop: 0.05 + Math.max(Math.sin(t * 1.7), 0) * 0.14 }), eye: Math.sin(t * 1.7) > 0.6 ? 0 : void 0 }),
+  present: () => ({ rig: rig({ drop: 0.02 }) })
+};
+const parse = (script) => script.split(">").map((s) => {
+  const [head, at] = s.split("@");
+  const [name, mood] = head.split(":");
+  return { name, mood: mood ?? "neutral", at: Number(at ?? 0) };
+});
+const lerpRig = (a, b, k) => {
+  const out = { tilt: mix(a.tilt, b.tilt, k) };
+  ["hip", "neck", "head", "handL", "handR", "elbowL", "elbowR", "footL", "footR", "kneeL", "kneeR"].forEach((key) => {
+    out[key] = mixP(a[key], b[key], k);
+  });
+  return out;
+};
+const perform = (script, t, frame, dir, phase) => {
+  const steps = parse(script);
+  let i = 0;
+  while (i + 1 < steps.length && t >= steps[i + 1].at) i++;
+  const ctx = { t, dir, phase };
+  const now = (ACTIONS[steps[i].name] ?? ACTIONS.stand)(ctx);
+  let pose = now;
+  let mood = steps[i].mood;
+  if (i > 0) {
+    const prev = (ACTIONS[steps[i - 1].name] ?? ACTIONS.stand)(ctx);
+    const x = math_clamp((t - steps[i].at) / 0.55, 0, 1);
+    const back = x + Math.sin(x * Math.PI * 2) * -0.06 * (1 - x) + Math.sin(x * Math.PI) * 0.05 * x;
+    const k = x >= 1 ? 1 : ease(0, 1, back);
+    pose = {
+      ...x < 0.5 ? prev : now,
+      rig: lerpRig(prev.rig, now.rig, k),
+      turn: mix(prev.turn ?? 0, now.turn ?? 0, ease(0, 0.7, x)),
+      // eyes and head lead the body
+      rot: mix(prev.rot ?? 0, now.rot ?? 0, k)
+    };
+    if (x < 0.3) mood = steps[i - 1].mood;
+  }
+  const cycle = (frame + 17) % 83;
+  const blink = cycle < 2 || cycle === 3 ? 0.05 : cycle === 2 ? 0 : 1;
+  const breath = Math.sin(t * 2.1) * 0.025;
+  const r = pose.rig;
+  return {
+    action: steps[i].name,
+    view: pose.view ?? "front",
+    dir,
+    turn: pose.turn ?? Math.sin(t * 0.55) * 0.12,
+    gazeY: pose.gazeY ?? 0,
+    eye: (pose.eye ?? 1) * blink,
+    mouth: pose.mouth ?? 0,
+    mood,
+    rot: pose.rot ?? 0,
+    held: pose.held,
+    rig: { ...r, neck: [r.neck[0], r.neck[1] - breath], head: [r.head[0], r.head[1] - breath * 1.6] }
+  };
 };
 
-;// ./src/environments/Inserts.tsx
+;// ./src/components/CameraRig.tsx
+
+
+const CameraRig_Camera = ({ pos, aim, fov, roll }) => {
+  const camera = useThree((s) => s.camera);
+  camera.position.set(...pos);
+  camera.lookAt(...aim);
+  camera.rotateZ(roll);
+  camera.fov = fov;
+  camera.updateProjectionMatrix();
+  return null;
+};
+
+;// ./src/components/Character.tsx
 
 
 
-const Item = ({ kind, count }) => {
-  const B = (x, z, sx, sz, c, h = 0.12) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.05 + h / 2, z], s: [sx, h, sz], c }, `${x}${z}`);
-  if (kind === "tally") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-    B(0, 0, 1.4, 1, "#fff3dc", 0.02),
-    Array.from({ length: count }, (_, i) => B(-0.55 + i % 10 * 0.12, -0.3 + Math.floor(i / 10) * 0.28, 0.025, 0.2, "#241726", 0.05))
-  ] });
-  if (kind === "water") return /* @__PURE__ */ (0,jsx_runtime.jsx)(jsx_runtime.Fragment, { children: [0, 1, 2].map((i) => B(-0.9 + i * 0.25, -0.1, 0.18, 0.18, "#8fc3d8", 0.4)) });
-  if (kind === "food") return /* @__PURE__ */ (0,jsx_runtime.jsx)(jsx_runtime.Fragment, { children: [0, 1, 2, 3].map((i) => B(-0.1 + i % 2 * 0.28, -0.25 + Math.floor(i / 2) * 0.3, 0.2, 0.2, "#c8483c", 0.22)) });
-  if (kind === "bed") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-    B(0.8, 0, 0.6, 0.8, "#3f8f9c"),
-    B(0.8, -0.25, 0.4, 0.2, "#fff3dc", 0.2)
-  ] });
-  if (kind === "medkit") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-    B(-0.5, 0, 0.7, 0.5, "#f4f0e6", 0.2),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.5, 1.27, 0], s: [0.3, 0.03, 0.09], c: "#c8483c" }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-0.5, 1.27, 0], s: [0.09, 0.03, 0.3], c: "#c8483c" })
-  ] });
-  if (kind === "tools") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-    B(0.3, -0.2, 0.7, 0.08, "#9a5f38"),
-    B(0.62, -0.2, 0.16, 0.3, "#8fa0b4"),
-    B(0.4, 0.2, 0.7, 0.1, "#596474")
-  ] });
-  if (kind === "map") return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-    B(0, 0, 1.7, 1.1, "#eadcc2", 0.02),
-    Array.from({ length: 9 }, (_, i) => B(-0.7 + i * 0.17, 0.3 - i * 0.07, 0.1, 0.06, "#c8483c", 0.04)),
-    B(0.72, -0.35, 0.2, 0.55, "#3f86b0", 0.03)
-  ] });
-  if (kind === "phone") return /* @__PURE__ */ (0,jsx_runtime.jsx)(jsx_runtime.Fragment, { children: B(0.9, 0, 0.3, 0.6, "#3b3440", 0.05) });
+
+
+const TEAL = "#1f5c63";
+const SHADE = "#17474d";
+const AMBER = "#f2a33a";
+const HAIR = "#3d2a30";
+const draw = (g, c) => {
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.clearRect(0, 0, 1024, 1024);
+  g.setTransform(115, 0, 0, 115, 512, 478);
+  g.rotate(c.rot);
+  g.lineCap = g.lineJoin = "round";
+  const line = (pts, w2, col = INK) => {
+    g.strokeStyle = col;
+    g.lineWidth = w2;
+    g.beginPath();
+    g.moveTo(...pts[0]);
+    if (pts.length === 3) {
+      const [a, b, d2] = pts;
+      g.quadraticCurveTo(2 * b[0] - (a[0] + d2[0]) / 2, 2 * b[1] - (a[1] + d2[1]) / 2, d2[0], d2[1]);
+    } else pts.slice(1).forEach((p) => g.lineTo(...p));
+    g.stroke();
+  };
+  const el = (x, y, rx, ry, col, a0 = 0, a1 = Math.PI * 2) => {
+    g.fillStyle = col;
+    g.beginPath();
+    g.ellipse(x, y, rx, Math.max(ry, 1e-3), 0, a0, a1);
+    g.fill();
+  };
+  const poly = (pts, col, w2 = 0.05) => {
+    g.fillStyle = col;
+    g.beginPath();
+    g.moveTo(...pts[0]);
+    pts.slice(1).forEach((p) => g.lineTo(...p));
+    g.closePath();
+    g.fill();
+    if (w2) {
+      g.strokeStyle = INK;
+      g.lineWidth = w2;
+      g.stroke();
+    }
+  };
+  const r = c.rig;
+  const side = c.view === "side";
+  const back = c.view === "back";
+  const d = side ? c.dir : 1;
+  const w = side ? 0.52 : 0.72;
+  const leg = (s, knee, foot) => {
+    const toe = side ? d : s;
+    line([[r.hip[0] + (side ? 0 : s * 0.28), r.hip[1]], knee, foot], 0.14);
+    line([foot, [foot[0] + toe * 0.32, foot[1] + 0.03]], 0.24);
+    line([[foot[0], foot[1] + 0.14], [foot[0] + toe * 0.35, foot[1] + 0.16]], 0.07, AMBER);
+  };
+  const shoulder = (s) => [r.neck[0] + (side ? 0 : s * 0.43), r.neck[1] + 0.42];
+  const arm = (s, elbow, hand) => {
+    line([shoulder(s), elbow, hand], 0.125);
+    el(hand[0], hand[1], 0.15, 0.15, INK);
+  };
+  leg(-1, r.kneeL, r.footL);
+  leg(1, r.kneeR, r.footR);
+  arm(-1, r.elbowL, r.handL);
+  if (c.backpack && !back) {
+    const x = r.neck[0] - (side ? d * 0.62 : 0);
+    poly([[x - 0.55, r.neck[1] + 0.35], [x + 0.55, r.neck[1] + 0.35], [x + 0.62, r.hip[1] - 0.2], [x - 0.62, r.hip[1] - 0.2]], "#7a5a44", 0.08);
+  }
+  const span = r.hip[1] - r.neck[1];
+  const q = (dx, k) => [r.neck[0] + (r.hip[0] - r.neck[0]) * k + dx * w / 0.72, r.neck[1] + span * k];
+  poly([q(-0.36, 0.05), q(-0.61, 0.3), q(-0.72, 0.75), q(-0.59, 1.07), q(0, 1.12), q(0.59, 1.07), q(0.72, 0.75), q(0.61, 0.3), q(0.36, 0.05)], TEAL);
+  poly([q(0.18 * d, 0.11), q(0.61 * d, 0.3), q(0.72 * d, 0.75), q(0.59 * d, 1.07), q(0.22 * d, 1.1)], SHADE, 0);
+  if (c.view === "front") {
+    const z = c.turn * 0.3;
+    line([q(z, 0.25), q(z, 1)], 0.035);
+    const z1 = q(z, 0.42);
+    el(z1[0], z1[1], 0.09, 0.09, AMBER);
+  }
+  if (back) {
+    line([q(-0.43, 0.38), q(0, 0.55), q(0.43, 0.38)], 0.05);
+    if (c.backpack) poly([q(-0.55, 0.2), q(0.55, 0.2), q(0.62, 0.92), q(-0.62, 0.92)], "#7a5a44", 0.08);
+  }
+  arm(1, r.elbowR, r.handR);
+  if (c.held) {
+    const [x, y] = r.handR;
+    const box = (bw, bh, col, dx = 0, dy = 0) => poly([[x + dx - bw / 2, y + dy - bh / 2], [x + dx + bw / 2, y + dy - bh / 2], [x + dx + bw / 2, y + dy + bh / 2], [x + dx - bw / 2, y + dy + bh / 2]], col, 0.07);
+    if (c.held === "phone") {
+      box(0.36, 0.62, "#2d2a36");
+      if (!back) box(0.24, 0.44, "#bfe4f5");
+    } else if (c.held === "remote") box(0.22, 0.6, "#3b3440");
+    else if (c.held === "tin") {
+      box(0.45, 0.55, "#c8483c", 0, -0.2);
+      box(0.45, 0.18, "#f4ead6", 0, -0.2);
+    } else if (c.held === "paper") box(1.25, 0.85, "#f4ead6", -0.45, -0.15);
+    else if (c.held === "pencil") line([[x, y], [x + 0.25, y - 0.5]], 0.09, AMBER);
+    else if (c.held === "cup") box(0.38, 0.42, "#f4ead6", 0, -0.15);
+    else if (c.held === "bag") box(0.95, 0.85, "#7a5a44", 0, 0.45);
+    else {
+      box(0.42, 0.75, "#8fc3d8", 0, -0.25);
+      box(0.46, 0.18, "#3b3440", 0, -0.62);
+    }
+    el(x, y, 0.14, 0.14, INK);
+  }
+  line([q(-0.4, 0.06), q(0, 0.19), q(0.4, 0.06)], 0.23);
+  line([q(-0.4, 0.06), q(0, 0.19), q(0.4, 0.06)], 0.15, AMBER);
+  g.translate(...r.head);
+  g.rotate(r.tilt);
+  el(0, 0.03, 1.09, 1.05, INK);
+  el(0, 0, 1, 0.95, "#f0bcaa");
+  el(-0.07, -0.05, 0.92, 0.89, "#ffe0c0");
+  const t = side ? d * 0.95 : c.turn;
+  if (back) el(0, -0.08, 1, 0.9, HAIR);
+  else {
+    el(0, -0.02, 1.02, 0.97, HAIR, Math.PI * 1.06, Math.PI * 1.94);
+    poly([[-0.98, -0.2], [-0.9, -0.62], [-0.4, -0.95], [0.3, -0.96], [0.82, -0.66], [0.99, -0.2], [0.62, -0.5], [t * 0.4, -0.44], [-0.55, -0.55]], HAIR, 0.028);
+    if (side) poly([[-d, -0.2], [-0.8 * d, -0.6], [-0.15 * d, -0.55], [-0.35 * d, 0.05], [-0.55 * d, 0.55], [-0.9 * d, 0.35]], HAIR, 0.028);
+    const wide = c.mood === "worried" || c.mood === "surprised" || c.mood === "confused";
+    const gy = 0.05 + c.gazeY * 0.07;
+    for (const s of side ? [d] : [-1, 1]) {
+      const x = side ? d * 0.58 : t * 0.5 + s * 0.27;
+      if (c.eye < 0.12) line([[x - 0.17, 0.05], [x, 0.1], [x + 0.17, 0.05]], 0.06);
+      else if (wide) {
+        const rad = c.mood === "surprised" ? 0.21 : 0.17;
+        el(x, 0.05, rad + 0.04, (rad + 0.04) * c.eye, INK);
+        el(x, 0.05, rad, rad * c.eye, "#fff");
+        el(x + t * 0.06, gy, 0.045, 0.045, INK);
+      } else {
+        el(x + c.turn * 0.03, gy, 0.14, 0.16 * c.eye, INK, 0, Math.PI);
+        line([[x - 0.18, gy], [x + 0.18, gy]], 0.06);
+      }
+      const inner = x - s * 0.17;
+      const outer = x + s * 0.17;
+      const [yo, yi] = c.mood === "determined" ? [-0.42, -0.2] : c.mood === "worried" ? [-0.24, -0.48] : c.mood === "surprised" ? [-0.46, -0.5] : c.mood === "confused" && s > 0 ? [-0.52, -0.46] : [-0.3, -0.3];
+      line([[outer, yo], [inner, yi]], 0.1);
+    }
+    const m = side ? d * 0.62 : t * 0.55;
+    if (c.mouth > 0.05 || c.mood === "surprised") el(m, 0.55, 0.11, c.mood === "surprised" ? 0.16 : 0.04 + c.mouth * 0.1, "#54212a");
+    else if (c.mood === "worried") line([[m - 0.15, 0.58], [m, 0.47], [m + 0.15, 0.58]], 0.06);
+    else if (c.mood === "smile") line([[m - 0.17, 0.48], [m, 0.62], [m + 0.19, 0.45]], 0.06);
+    else if (c.mood === "determined") line([[m - 0.15, 0.53], [m + 0.15, 0.49]], 0.075);
+    else line([[m - 0.1, 0.52], [m + 0.1, 0.52]], 0.06);
+  }
+  const bx = side ? -0.15 * d : 0;
+  line([[bx, -0.92], [bx - 0.02, -1.5], [bx + 0.36, -1.46]], 0.15, HAIR);
+  line([[bx + 0.36, -1.46], [bx + 0.56, -1.38], [bx + 0.42, -1.16]], 0.13, HAIR);
+};
+const Person = ({ root, look, cam, tip = 0, shadow = true }) => {
+  const { canvas, tex } = (0,react.useMemo)(() => {
+    const canvas2 = document.createElement("canvas");
+    canvas2.width = canvas2.height = 1024;
+    const tex2 = new CanvasTexture(canvas2);
+    tex2.colorSpace = SRGBColorSpace;
+    tex2.anisotropy = 8;
+    return { canvas: canvas2, tex: tex2 };
+  }, []);
+  draw(canvas.getContext("2d"), look);
+  tex.needsUpdate = true;
+  const yaw = Math.atan2(cam[0] - root[0], cam[2] - root[2]);
   return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-    B(0, 0, 1.3, 0.95, "#fff3dc", 0.02),
-    Array.from({ length: 6 }, (_, i) => B(-0.1, -0.32 + i * 0.13, 0.85, 0.03, "#596474", 0.04))
+    shadow ? /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { position: [root[0], root[1] + 0.012, root[2]], rotation: [-Math.PI / 2, 0, 0], scale: [1, 0.6, 1], children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("circleGeometry", { args: [0.34, 28] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: "#241726", transparent: true, opacity: 0.28, depthWrite: false })
+    ] }) : null,
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: root, rotation: [-tip, yaw, 0, "YXZ"], children: /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { position: [0, 1.2, 0], castShadow: true, children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("planeGeometry", { args: [2.4, 2.4] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { map: tex, alphaTest: 0.5, side: DoubleSide })
+    ] }) })
   ] });
 };
-const Insert = ({ items, count, progress }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.95, 0], s: [3, 0.2, 1.8], c: "#9a5f38" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.1, 0], s: [12, 0.2, 9], c: "#6e5140", ink: 0 }),
-  items.map((kind) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Item, { kind, count }, kind)),
-  [-1, 1].map((s) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { position: [s * 0.55 + progress * 0.25, 1.35, 0.62], children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)("sphereGeometry", { args: [0.085, 16, 12] }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: "#241726" })
-  ] }, s))
-] });
 
-;// ./src/environments/exteriors.tsx
+;// ./src/components/Lighting.tsx
 
 
 
 
-
-const Weeds = ({ amount }) => /* @__PURE__ */ (0,jsx_runtime.jsx)(jsx_runtime.Fragment, { children: Array.from({ length: amount * 14 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [i * 37 % 90 / 10 - 4.5, 0.1, -1 - i * 53 % 100 / 10], s: [0.08, 0.2 + i % 3 * 0.08, 0.08], c: "#6da34a" }, i)) });
-const Street = ({ powered, decay }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [-0.7, 10, 8], children: /* @__PURE__ */ (0,jsx_runtime.jsx)(City, {}) }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.5, 14], s: [40, 1, 22], c: "#77728a", ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(TrafficLight, { p: [4, 0, -7], red: powered }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-3.6, 0.1, 0], s: [2, 0.2, 22], c: "#cdbfae" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Weeds, { amount: decay })
-] });
-const Houses = ({ powered, decay }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.5, -10], s: [60, 1, 50], c: "#8fbf6a", ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.01, -1], s: [4, 0.04, 22], c: "#cdbfae", ink: 0 }),
-  [-10, -5, 5, 10].map((x, i) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0, -9], children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.4, 0], s: [3.6, 2.8, 3], c: ["#eadcc2", "#7fa9b8", "#e6c27a", "#d8735a"][i], ink: 0.03 }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3, 0], s: [4.1, 0.45, 3.4], c: "#9c5a4a", ink: 0.03 }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.9, 1.53], s: [0.8, 1.8, 0.08], c: "#4a3a44" }),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.1, 1.7, 1.53], s: [0.8, 0.8, 0.06], c: powered && i === 1 ? "#ffe08a" : "#5a7ba6" })
-  ] }, x)),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [3.2, 0.5, -3], s: [0.8, 1, 0.8], c: "#3f86b0" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Weeds, { amount: decay })
-] });
-const Substation = ({ powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.5, -10], s: [60, 1, 50], c: "#a99f92", ink: 0 }),
-  [-5, -1.5, 2].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0, -7], children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.9, 0], s: [1.8, 1.8, 1.4], c: "#596474" }),
-    [-0.5, 0, 0.5].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [i, 2.2, 0], s: [0.15, 0.8, 0.15], c: "#eadcc2" }, i))
-  ] }, x)),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [5.5, 1.3, -6], s: [2.4, 2.6, 2], c: "#eadcc2" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [5.5, 1.6, -4.96], s: [1.2, 0.9, 0.06], c: powered ? "#ffe08a" : "#3b3440" }),
-  [-9, 9].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 4, -12], s: [0.3, 8, 0.3], c: "#4a4654" }, x)),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 7.6, -12], s: [18, 0.05, 0.05], c: "#3b3440", ink: 0 }),
-  Array.from({ length: 21 }, (_, i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [i - 10, 0.7, -3.5], s: [0.07, 1.4, 0.07], c: "#3b3440" }, i)),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.35, -3.5], s: [20, 0.07, 0.07], c: "#3b3440" })
-] });
-const Roof = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [0, 10, 0], children: /* @__PURE__ */ (0,jsx_runtime.jsx)(City, {}) }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 7, -8], s: [7, 14, 5], c: "#d8735a", ink: 0.05 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0.7, 14.3, -10.4], s: [7, 0.6, 0.2], c: "#f4ead6" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-1.8, 15, -7], s: [1.2, 1.8, 1.2], c: "#9c5a4a" })
-] });
-
-;// ./src/environments/interiors.tsx
-
-
-
-
-const Shell = ({ wall, floor, children }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, -0.1, 1], s: [16, 0.2, 12], c: floor, map: floor ? void 0 : floorTex, ink: 0 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.2, -4.3], s: [16, 4.4, 0.2], c: wall, map: wall ? void 0 : wallTex, ink: 0 }),
-  children
-] });
-const Window = ({ x, dark }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 2.2, -4.17], s: [2, 1.6, 0.06], c: dark ? "#2f3f6a" : "#a9d4ee" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 2.2, -4.12], s: [0.08, 1.6, 0.04], c: "#f4ead6" })
-] });
-const Shelf = ({ x, z }) => /* @__PURE__ */ (0,jsx_runtime.jsx)("group", { position: [x, 0, z], children: [0.4, 1.1, 1.8].map((y, r) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, y, 0], s: [2.2, 0.08, 0.6], c: "#f4ead6" }),
-  [-0.85, -0.45, -0.05, 0.35, 0.75].map((i, k) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [i, y + 0.25, 0], s: [0.3, 0.4, 0.3], c: ["#c8483c", "#4fa3a0", "#e0a53a", "#b98aa6"][(k + r) % 4] }, i))
-] }, y)) });
-const Table = ({ x, z }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)("group", { position: [x, 0, z], children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.75, 0], s: [1.2, 0.08, 0.8], c: "#9a5f38" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.36, 0], s: [0.12, 0.72, 0.12], c: "#3b3440" })
-] });
-const Living = ({ powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.2, 0.4, -3.4], s: [2.2, 0.8, 0.7], c: "#9a5f38" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.2, 1.55, -3.4], s: [2, 1.2, 0.12], c: powered ? "#8fd0ff" : "#2b2833" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.4, 0.45, -2.6], s: [2.4, 0.9, 1], c: "#b9564a" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.4, 1.05, -3.1], s: [2.4, 0.9, 0.25], c: "#b9564a" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { x: -0.4 })
-] });
-const Kitchen = ({ powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: "#cfd9b8", floor: "#e8dcc4", children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.6, 1.2, -3.7], s: [1.2, 2.4, 0.9], c: "#f4f0e6" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-2.1, 1.4, -3.2], s: [0.06, 0.8, 0.06], c: "#3b3440" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.8, 0.5, -3.7], s: [3.4, 1, 0.9], c: "#4fa3a0" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.8, 1.04, -3.7], s: [3.5, 0.1, 1], c: "#eadcc2" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.4, 1.35, -3.9], s: [0.08, 0.55, 0.08], c: "#8fa0b4" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [1.4, 1.6, -3.7], s: [0.08, 0.08, 0.45], c: "#8fa0b4" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.3, -3.6], s: [0.3, 0.35, 0.3], c: powered ? "#ffe08a" : "#8d8794" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { x: 1.8 })
-] });
-const Market = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: "#dff0e4", floor: "#e9e2d2", children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shelf, { x: -3, z: -3.4 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shelf, { x: 0, z: -3.7 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shelf, { x: 3, z: -3.4 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 3.1, -4.1], s: [5, 0.6, 0.1], c: "#3f8f5c" })
-] });
-const Diner = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: "#e6b98a", floor: "#d9d0c4", children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { x: -2.5 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { x: 2.5 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { x: -2.2, z: -2.6 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { x: 2.2, z: -2.6 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { x: 0, z: -1.2 }),
-  [-2.2, 2.2].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 0.9, -3.8], s: [2, 1.8, 0.3], c: "#c8483c" }, x))
-] });
-const SafeRoom = ({ powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { x: 1.8, dark: !powered }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { x: -1.6, z: -2.6 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Shelf, { x: -2.6, z: -3.8 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [2.6, 0.3, -2.8], s: [1.4, 0.6, 1], c: "#3f8f9c" })
-] });
-const Pump = ({ powered }) => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: "#aebfc6", floor: "#8d8f99", children: [
-  [-3, 3].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.4, -3.2], s: [1.6, 2.8, 1.4], c: "#596474" }, x)),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.8, -3.9], s: [5, 0.3, 0.3], c: "#3f86b0" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.55, -3.3], s: [2.4, 1.1, 0.8], c: "#8fa0b4" }),
-  [-0.7, 0, 0.7].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.25, -2.9], s: [0.4, 0.4, 0.08], c: powered ? "#f4ead6" : "#8d8794" }, x))
-] });
-const Station = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: "#77728a", floor: "#c9c2b6", children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 1.4, -3.6], s: [11, 2.2, 0.8], c: "#3f86b0" }),
-  [-4, -2, 0, 2, 4].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.7, -3.15], s: [1.3, 0.9, 0.06], c: "#2f3f6a" }, x)),
-  [-3.2, 3.2].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 2, -1.8], s: [0.35, 4, 0.35], c: "#e0a53a" }, x)),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.02, -2.4], s: [14, 0.03, 0.2], c: "#f2c44a", ink: 0 })
-] });
-const School = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: "#e9dcae", children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 2.2, -4.15], s: [4.4, 1.7, 0.08], c: "#2f5c4a" }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { x: -4 }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(Window, { x: 4 }),
-  [-2.4, 2.4].map((x) => [-2.6, -0.8].map((z) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Table, { x, z }, `${x}${z}`)))
-] });
-const Mall = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(Shell, { wall: "#d8cfc4", floor: "#cfc6da", children: [
-  [-3.4, 0, 3.4].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 1.2, -4.1], s: [2.6, 2.4, 0.1], c: "#8d8794" }, x)),
-  [-4.8, 4.8].map((x) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, 2, -3], s: [0.5, 4, 0.5], c: "#eadcc2" }, x)),
-  [0, 1, 2, 3, 4, 5].map((i) => /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [-3.8 + i * 0.35, 0.15 + i * 0.25, -2.6], s: [0.4, 0.3, 1.2], c: "#596474" }, i))
-] });
-
-;// ./src/lib/looks.ts
-
-const LOOKS = {
-  ColdOpen: { sun: 2.1, sunColor: "#ffc978", hemi: 2.1, sky: "#aebcff", ground: "#d99a72", bg: ["#5f9bdc", "#ffe0bc"], powered: true, decay: 0 },
-  Day01: { sun: 2.1, sunColor: "#ffd090", hemi: 2.1, sky: "#b9c6ff", ground: "#d99a72", bg: ["#5f9bdc", "#ffe0bc"], powered: true, decay: 0 },
-  Day03: { sun: 2, sunColor: "#fff0d0", hemi: 2.2, sky: "#cfe0ff", ground: "#c9b090", bg: ["#4f9be0", "#d8eefa"], powered: true, decay: 0 },
-  Day07: { sun: 2, sunColor: "#ffb870", hemi: 1.9, sky: "#a8acd8", ground: "#c08a70", bg: ["#6a7fb8", "#f2c4a0"], powered: true, decay: 0 },
-  Day10: { sun: 1.1, sunColor: "#d8e0f0", hemi: 2, sky: "#9aaac8", ground: "#8a8078", bg: ["#6f809a", "#c8ced8"], powered: false, decay: 1 },
-  Day15: { sun: 0.8, sunColor: "#ffb070", hemi: 1.7, sky: "#7888c0", ground: "#70586a", bg: ["#2f3f6a", "#a0809a"], powered: false, decay: 1 },
-  Day20: { sun: 1, sunColor: "#e0d8c8", hemi: 1.9, sky: "#9aa0b0", ground: "#807868", bg: ["#7a8494", "#d0ccc4"], powered: false, decay: 2 },
-  Day25: { sun: 2, sunColor: "#ffd898", hemi: 2, sky: "#bcccf8", ground: "#c89870", bg: ["#6aa8dc", "#ffe8c0"], powered: false, decay: 2 },
-  Day30: { sun: 1.8, sunColor: "#ff9a50", hemi: 1.8, sky: "#8a80c8", ground: "#b86a60", bg: ["#4a3a78", "#ffb070"], powered: false, decay: 3 }
+const Sun = ({ power, color = "#ffc978", from = [9, 30, -28] }) => {
+  const target = (0,react.useMemo)(() => {
+    const o = new Object3D();
+    o.position.set(0, 0, -6);
+    return o;
+  }, []);
+  return /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
+    /* @__PURE__ */ (0,jsx_runtime.jsx)("primitive", { object: target }),
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(
+      "directionalLight",
+      {
+        position: from,
+        target,
+        color,
+        intensity: power,
+        castShadow: true,
+        "shadow-mapSize": [4096, 4096],
+        "shadow-bias": -4e-4,
+        "shadow-normalBias": 0.02,
+        "shadow-camera-left": -35,
+        "shadow-camera-right": 35,
+        "shadow-camera-top": 35,
+        "shadow-camera-bottom": -35,
+        "shadow-camera-near": 1,
+        "shadow-camera-far": 100
+      }
+    )
+  ] });
 };
 
 ;// ./src/components/ShotScene.tsx
@@ -87526,21 +88556,9 @@ const LOOKS = {
 
 
 
-
-
-
-
-const SIZES = {
-  EWS: { dist: 18, ty: 1, fov: 40 },
-  WS: { dist: 7.5, ty: 1.2, fov: 38 },
-  MS: { dist: 5, ty: 1.1, fov: 30 },
-  OTS: { dist: 3.8, ty: 1.3, fov: 34 },
-  MCU: { dist: 3.8, ty: 1.3, fov: 26 },
-  CU: { dist: 3.2, ty: 1.3, fov: 20 },
-  XCU: { dist: 2.6, ty: 1.3, fov: 16 }
-};
-const ANCHOR = { bedroom: [0.3, 0, -0.8], street: [0, 0, -3], houses: [0, 0, -3], substation: [0, 0, -1.5], roof: [0.7, 14, -8] };
-const INTERIORS = { living: Living, kitchen: Kitchen, market: Market, diner: Diner, saferoom: SafeRoom, pump: Pump, station: Station, school: School, mall: Mall };
+const HEIGHT = { XCU: 0.85, CU: 1.15, MCU: 1.55, MS: 2.35, OTS: 2.3, WS: 3.9, EWS: 11 };
+const FOV = { XCU: 20, CU: 22, MCU: 26, MS: 30, OTS: 34, WS: 40, EWS: 46 };
+const SPEED = { walk: 0.65, walkAway: 0.65, walkIn: 0.65, run: 1.8, push: 0.45 };
 const ShotScene = ({ section, shots }) => {
   const frame = (0,esm.useCurrentFrame)();
   const { width, height, fps } = (0,esm.useVideoConfig)();
@@ -87550,151 +88568,178 @@ const ShotScene = ({ section, shots }) => {
   const shot = shots[n];
   const f = frame - shotStarts[n];
   const length = (n + 1 < shots.length ? shotStarts[n + 1] : frames) - shotStarts[n];
+  const seconds = length / fps;
   const u = f / length;
   const t = f / fps;
   const k = ease(0, 1, u);
   const world = LOOKS[section];
-  const insert = shot.set === "table";
-  const outdoors = ["street", "houses", "substation", "roof"].includes(shot.set);
-  const anchor = ANCHOR[shot.set] ?? [0, 0, -1];
-  const size = SIZES[shot.size];
-  const present = shot.x !== void 0;
-  const lying = shot.pose === "lie";
-  let x = anchor[0] + (shot.x ?? 0);
-  let y = anchor[1];
-  let z = anchor[2];
-  if (shot.set === "bedroom" && lying) [x, z] = [-2.15, -0.2];
-  if (shot.set === "bedroom" && shot.pose === "sit") [x, z] = [-0.9, 0.75];
-  const walking = shot.pose === "walk";
-  if (walking) {
-    const travel = Math.min(1.8, 0.6 * (length / fps)) * (u - 0.5);
-    if (shot.view === "back") z -= travel;
-    else x += travel;
+  const set = SETS[shot.set];
+  const { Scene } = set;
+  const dir = shot.dir ?? 1;
+  const act = shot.act ?? "stand";
+  const steps = parse(act);
+  let walked = 0;
+  let total = 0;
+  steps.forEach((s, i) => {
+    const speed = SPEED[s.name] ?? 0;
+    const end = i + 1 < steps.length ? steps[i + 1].at : seconds;
+    total += speed * Math.max(end - s.at, 0);
+    walked += speed * math_clamp(t - s.at, 0, Math.max(end - s.at, 0));
+  });
+  const now = steps.reduce((a, s) => t >= s.at ? s : a, steps[0]);
+  const stride = now.name === "run" ? 1.3 : 0.81;
+  const look = perform(act, t, frame, dir, walked / stride * Math.PI * 2);
+  look.backpack = shot.pack;
+  const present = shot.at !== void 0;
+  let root = [...set.spots[shot.at ?? "stand"] ?? set.spots.stand];
+  if (shot.to && set.spots[shot.to]) {
+    const goal = set.spots[shot.to];
+    const glide = total > 0 ? math_clamp(walked / total, 0, 1) : ease(steps[steps.length - 1].at, steps[steps.length - 1].at + 0.8, t);
+    root = [mix(root[0], goal[0], glide), mix(root[1], goal[1], glide), mix(root[2], goal[2], glide)];
+  } else if (total > 0) {
+    const travel = walked - total / 2;
+    if (look.view === "side") root[0] += travel * dir;
+    else root[2] += now.name === "walkIn" || steps[0].name === "walkIn" ? travel : -travel;
   }
-  const look = {
-    view: shot.view === "back" ? "back" : "front",
-    pose: walking ? "walk" : shot.pose === "sit" ? "sit" : "stand",
-    phase: t * 7,
-    turn: walking ? 0.6 : shot.mood === "confused" ? Math.sin(t * 1.6) * 0.7 : shot.x ? -0.25 * Math.sign(shot.x) : 0,
-    eye: shot.eyes === "closed" || frame % 70 < 4 ? 0 : 1,
-    mood: shot.mood,
-    rot: lying ? -1.2 : 0
-  };
-  const root = [x, lying ? y - 0.48 : y, z];
-  let aim = [anchor[0] + (x - anchor[0]) * 0.55, y + (lying ? 0.8 : size.ty), z];
-  let dist = outdoors ? size.dist : Math.min(size.dist, 6.5);
-  if (shot.move === "push") dist *= mix(1.08, 0.92, k);
-  if (shot.move === "pull") dist *= mix(0.85, 1.25, k);
-  let h = aim[1] + 0.2;
-  if (shot.angle === "high") h = aim[1] + dist * 0.45;
-  if (shot.angle === "overhead") h = aim[1] + dist * 1.1;
-  if (shot.angle === "low") h = y + 0.45;
-  if (shot.move === "crane") h += dist * 0.4 * k;
-  const slide = shot.move === "slide" || shot.move === "track" ? mix(-0.5, 0.5, k) : 0;
-  const swing = shot.move === "orbit" ? mix(-0.2, 0.2, k) : 0;
-  let pos = [aim[0] + slide + Math.sin(swing) * dist, h, z + Math.cos(swing) * dist * (shot.angle === "overhead" ? 0.35 : 1)];
-  aim = [aim[0] + slide, shot.move === "tilt" ? mix(y + 0.3, aim[1] + 0.8, k) : aim[1], aim[2]];
-  if (!outdoors) pos = [Math.max(-3, Math.min(3, pos[0])), Math.min(pos[1], shot.set === "bedroom" ? 3 : 5), pos[2]];
-  let fov = size.fov;
-  if (insert) {
-    const s = shot.move === "slide" ? mix(-0.4, 0.4, k) : 0;
-    pos = [s, mix(3.9, 3.6, k), 1.4];
-    aim = [s, 1, 0];
-    fov = 34;
+  const lying = Math.abs(look.rot) > 0.5;
+  if (lying && shot.at !== "lie") root[1] -= 0.93;
+  const headY = root[1] + (4.75 - look.rig.head[1]) * 0.27;
+  let aim = [root[0] + look.rig.head[0] * 0.27, headY, root[2]];
+  if (shot.size === "MCU") aim[1] = headY - 0.22;
+  if (shot.size === "MS" || shot.size === "OTS") aim[1] = mix(root[1] + 0.95, headY - 0.3, 0.5);
+  if (shot.size === "WS") aim[1] = root[1] + 1.15;
+  if (shot.size === "EWS") aim[1] = root[1] + 1.4;
+  if (lying) aim = [root[0] + 0.25, root[1] + 1.25, root[2]];
+  let h = HEIGHT[shot.size];
+  let fov = FOV[shot.size];
+  const spot = set.focus[shot.focus ?? (shot.set === "table" ? "table" : "")];
+  const ots = shot.size === "OTS" && spot;
+  if (spot && !ots) {
+    const zoom = spot.h * { XCU: 0.6, CU: 0.9, MCU: 1, MS: 1.2, OTS: 1.2, WS: 1.6, EWS: 2.2 }[shot.size];
+    if (present) {
+      const gap = Math.hypot(spot.p[0] - aim[0], (spot.p[1] - aim[1]) * 1.6);
+      aim = [(aim[0] + spot.p[0]) / 2, (aim[1] + spot.p[1]) / 2, (aim[2] + spot.p[2]) / 2];
+      h = Math.max(zoom, h, gap * 0.95 + 0.7);
+    } else {
+      aim = [...spot.p];
+      h = zoom;
+    }
+  } else if (!present) aim = [0, 1.2, -4];
+  if (shot.cam === "push") h *= mix(1.1, 0.9, k);
+  else if (shot.cam === "pull") h *= mix(0.8, 1.3, k);
+  else h *= mix(1.02, 0.98, k);
+  const angle = shot.angle ?? (shot.set === "table" ? "top" : "eye");
+  const lift = angle === "high" ? 0.45 : angle === "top" ? 1.15 : angle === "low" ? -0.2 : 0.05;
+  const turn = shot.cam === "orbit" ? mix(-0.22, 0.22, k) : 0;
+  const dist = h / (2 * Math.tan(fov * Math.PI / 360));
+  const shift = shot.frame === "left" ? h * 0.32 : shot.frame === "right" ? -h * 0.32 : 0;
+  const slide = shot.cam === "left" ? mix(0.12, -0.12, k) * h : shot.cam === "right" ? mix(-0.12, 0.12, k) * h : 0;
+  aim = [aim[0] + shift + slide, aim[1], aim[2]];
+  let pos = [aim[0] + Math.sin(turn) * Math.cos(lift) * dist, aim[1] + Math.sin(lift) * dist, aim[2] + Math.cos(turn) * Math.cos(lift) * dist];
+  if (angle === "low") pos[1] = Math.max(pos[1], root[1] + 0.3);
+  if (shot.cam === "rise") pos[1] += mix(0, h * 0.35, k);
+  if (shot.cam === "tilt") aim[1] += mix(-h * 0.22, h * 0.12, k);
+  if (ots) {
+    const dx = root[0] - spot.p[0];
+    const dz = root[2] - spot.p[2];
+    const len = Math.hypot(dx, dz) || 1;
+    const back = mix(2.1, 1.75, k);
+    pos = [root[0] + dx / len * back - dz / len * 0.65, headY + 0.4, root[2] + dz / len * back + dx / len * 0.65];
+    aim = [mix(root[0], spot.p[0], 0.6), mix(headY, spot.p[1], 0.6), mix(root[2], spot.p[2], 0.6)];
+    fov = 40;
+    look.view = "back";
   }
-  const tip = Math.max(0, Math.atan2(pos[1] - y - 1.2, Math.abs(pos[2] - z))) * 0.6;
-  const Interior = INTERIORS[shot.set];
-  const count = section === "Day07" ? 7 : 30;
-  const fade = shot.fade ? ease(length - 8, length, f) * 0.85 : 0;
+  const wanted = Math.hypot(pos[0] - aim[0], pos[1] - aim[1], pos[2] - aim[2]);
+  const b = set.bounds;
+  pos = [math_clamp(pos[0], -b.x, b.x), Math.min(pos[1], b.y), Math.min(pos[2], b.z)];
+  const actual = Math.hypot(pos[0] - aim[0], pos[1] - aim[1], pos[2] - aim[2]);
+  if (actual < wanted * 0.97 && !ots) fov = Math.min(70, 2 * Math.atan(h / 2 / actual) * 180 / Math.PI);
+  const tip = Math.max(0, Math.atan2(pos[1] - headY, Math.hypot(pos[0] - root[0], pos[2] - root[2]))) * (lying ? 0.8 : 0.55);
+  const fadeOut = shot.fade ? ease(length - 9, length, f) : 0;
+  const fadeIn = n > 0 && shots[n - 1].fade ? 1 - ease(0, 9, f) : 0;
+  const lamp = world.powered ? 1 : 0.85;
   return /* @__PURE__ */ (0,jsx_runtime.jsxs)(esm.AbsoluteFill, { style: { background: `linear-gradient(${world.bg[0]} 0%, ${world.bg[1]} 55%)` }, children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsxs)(ThreeCanvas, { width, height, shadows: true, flat: true, camera: { fov: 30, near: 0.1, far: 220 }, children: [
-      /* @__PURE__ */ (0,jsx_runtime.jsx)(CameraRig_Camera, { pos, aim, fov, roll: shot.roll ?? 0 }),
-      /* @__PURE__ */ (0,jsx_runtime.jsx)("fog", { attach: "fog", args: [world.bg[1], 35, 170] }),
-      /* @__PURE__ */ (0,jsx_runtime.jsx)("hemisphereLight", { args: [world.sky, world.ground, world.hemi] }),
-      /* @__PURE__ */ (0,jsx_runtime.jsx)(Sun, { power: world.sun, color: world.sunColor }),
-      shot.set === "bedroom" ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-        /* @__PURE__ */ (0,jsx_runtime.jsx)(Room, {}),
-        /* @__PURE__ */ (0,jsx_runtime.jsx)(City, {})
-      ] }) : null,
-      shot.set === "street" ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Street, { powered: world.powered, decay: world.decay }) : null,
-      shot.set === "houses" ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Houses, { powered: world.powered, decay: world.decay }) : null,
-      shot.set === "substation" ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Substation, { powered: world.powered }) : null,
-      shot.set === "roof" ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Roof, { powered: world.powered }) : null,
-      Interior ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Interior, { powered: world.powered }) : null,
-      insert ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Insert, { items: shot.items ?? ["chart"], count, progress: k }) : null,
-      present && shot.pose === "sit" && shot.set !== "bedroom" ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [x, y + 0.22, z - 0.2], s: [0.6, 0.44, 0.4], c: "#9a5f38" }) : null,
-      shot.memory ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [0, 0.9, -0.6], s: [0.35, 0.3, 0.35], c: "#f4ead6" }) : null,
-      shot.candle ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
-        /* @__PURE__ */ (0,jsx_runtime.jsx)(Box, { p: [anchor[0] + 0.9, y + 0.65, z], s: [0.1, 0.3, 0.1], c: "#fff3dc" }),
-        /* @__PURE__ */ (0,jsx_runtime.jsxs)("mesh", { position: [anchor[0] + 0.9, y + 0.88, z], scale: [1, 1.6 + Math.sin(frame * 0.7) * 0.15, 1], children: [
-          /* @__PURE__ */ (0,jsx_runtime.jsx)("sphereGeometry", { args: [0.05, 10, 8] }),
-          /* @__PURE__ */ (0,jsx_runtime.jsx)("meshBasicMaterial", { color: "#ffb03a" })
-        ] }),
-        /* @__PURE__ */ (0,jsx_runtime.jsx)("pointLight", { position: [anchor[0] + 0.9, y + 1, z + 0.3], color: "#ffa040", intensity: 4 })
-      ] }) : null,
-      present ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Person, { root, look, cam: pos, tip }) : null
+    /* @__PURE__ */ (0,jsx_runtime.jsxs)(ThreeCanvas, { width, height, shadows: true, flat: true, camera: { fov: 30, near: 0.1, far: 260 }, children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(CameraRig_Camera, { pos, aim, fov, roll: angle === "dutch" ? 0.09 : 0 }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("fog", { attach: "fog", args: [world.bg[1], 40, 190] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("hemisphereLight", { args: [world.sky, world.ground, world.hemi * lamp] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Sun, { power: world.sun, color: world.sunColor, from: set.outdoor ? [-14, 22, 11] : [5, 12, 10] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)(Scene, { t: frame / fps, u, frame, decay: world.decay, powered: world.powered, day: world.day, fx: shot.fx ?? "" }),
+      present ? /* @__PURE__ */ (0,jsx_runtime.jsx)(Person, { root, look, cam: pos, tip, shadow: !lying }) : null
     ] }),
-    shot.memory ? /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.AbsoluteFill, { style: { background: "#e0a060", mixBlendMode: "multiply", opacity: 0.45 } }) : null,
-    shot.title ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(esm.AbsoluteFill, { style: { justifyContent: "center", alignItems: "center", opacity: ease(0, 0.4, t), color: "#fff8ea", fontFamily: "Arial, sans-serif", fontWeight: 800, textAlign: "center", textShadow: "0 4px 24px #241726" }, children: [
-      /* @__PURE__ */ (0,jsx_runtime.jsx)("div", { style: { fontSize: 120 }, children: shot.title[0] }),
-      /* @__PURE__ */ (0,jsx_runtime.jsx)("div", { style: { fontSize: 48 }, children: shot.title[1] })
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.AbsoluteFill, { style: { background: "radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(36,23,38,0.38) 100%)" } }),
+    shot.memory ? /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.AbsoluteFill, { style: { background: "#e8a864", mixBlendMode: "multiply", opacity: 0.45 } }) : null,
+    shot.title ? /* @__PURE__ */ (0,jsx_runtime.jsxs)(esm.AbsoluteFill, { style: { justifyContent: "center", alignItems: "center", opacity: ease(0, 0.4, t), color: "#fff8ea", fontFamily: "Arial, sans-serif", fontWeight: 800, textAlign: "center", textShadow: "0 4px 24px #241726, 0 0 8px #241726" }, children: [
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("div", { style: { fontSize: 120, letterSpacing: 6 }, children: shot.title[0] }),
+      /* @__PURE__ */ (0,jsx_runtime.jsx)("div", { style: { fontSize: 48, marginTop: 12, maxWidth: 1500 }, children: shot.title[1] })
     ] }) : null,
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.AbsoluteFill, { style: { background: "#000", opacity: fade } })
+    /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.AbsoluteFill, { style: { background: "#14101a", opacity: Math.max(fadeOut, fadeIn) } })
   ] });
 };
+
+;// ./src/scenes/ColdOpen.tsx
+
+
+
+const SHOTS = [
+  // 001 Imagine waking up tomorrow…
+  { lines: 1, set: "bedroom", size: "XCU", at: "lie", act: "sleep>wake@1.5", cam: "push", angle: "high" },
+  // 002 You walk outside, and nobody is there.
+  { lines: 1, set: "porch", size: "WS", at: "door", act: "back>reach@0.3>walkAway@1.6", cam: "push", fx: "door", to: "stand" },
+  // 003 No cars moving. No people walking.
+  { lines: 2, set: "street", size: "WS", cam: "left", angle: "high", focus: "road" },
+  // 004 No voices. No messages.
+  { lines: 2, set: "street", size: "CU", cam: "right", angle: "high", focus: "cafe" },
+  // 005 Every house is empty. Every street is silent.
+  { lines: 2, set: "houses", size: "WS", at: "path", act: "look:worried", cam: "push", frame: "right" },
+  // 006 At first, you might think it’s a dream. But then you realize something terrifying.
+  { lines: 2, set: "street", size: "MCU", at: "stand", act: "stand:smile>stand@2.3>look:worried@3.6", cam: "push" },
+  // 007 You’re completely alone. No family. No friends. No emergency services.
+  { lines: 2, set: "street", size: "EWS", at: "road", act: "look:worried>turnL:worried@1.5>back@2.8>turnR:worried@4.2", cam: "rise", angle: "top" },
+  // 008 And nobody is coming to help.
+  { lines: 1, set: "street", size: "CU", at: "stand", act: "look:worried", cam: "push", angle: "dutch" },
+  // 009 So, what would actually happen if every other person on Earth suddenly disappeared? Let’s 
+  { lines: 2, set: "roof", size: "EWS", at: "stand", act: "back", cam: "pull", angle: "high" }
+];
+const ColdOpen = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "ColdOpen", shots: SHOTS });
 
 ;// ./src/scenes/Day01.tsx
 
 
 
-const SHOTS = [
+const Day01_SHOTS = [
   // 010 DAY 1 — THE SILENCE
-  // title card: Day 1, The Silence
-  { lines: 1, set: "roof", size: "WS", angle: "eye", move: "hold", title: ["Day 1", "The Silence"], fade: true },
+  { lines: 1, set: "roof", size: "WS", cam: "rise", focus: "skyline", title: ["DAY 1", "The Silence"], fade: true },
   // 011 You wake up in your bedroom.
-  // wakes, stretches, blinks
-  { lines: 1, set: "bedroom", size: "MS", angle: "eye", move: "push", x: 0.8, pose: "sit" },
+  { lines: 1, set: "bedroom", size: "MS", at: "sit", act: "sit>stretch@0.3>sit:confused@1.2", cam: "push" },
   // 012 Your phone still works, but nobody answers your calls.
-  // calls, waits, lowers phone
-  { lines: 1, set: "bedroom", size: "OTS", angle: "eye", move: "push", x: -0.8, pose: "sit", view: "back" },
+  { lines: 1, set: "bedroom", size: "OTS", at: "stand", act: "phone>call@0.8>down:worried@2.3", cam: "push", focus: "window" },
   // 013 You turn on the television.
-  // presses remote
-  { lines: 1, set: "living", size: "MS", angle: "eye", move: "track", x: -0.8, pose: "sit", view: "back" },
-  // 014 Every channel is either showing prerecorded content or broadcasting an empty stu
-  // flips channels, leans in
-  { lines: 1, set: "living", size: "CU", angle: "eye", move: "push", x: 0.8, pose: "sit", view: "back" },
+  { lines: 1, set: "living", size: "MS", at: "right", act: "walkIn>remote@0.8", cam: "right", to: "sit" },
+  // 014 Every channel is either showing prerecorded content or broadcasting an empty studio.
+  { lines: 1, set: "living", size: "OTS", at: "stand", act: "remote", cam: "push", focus: "tv" },
   // 015 You walk outside.
-  // steps out, slows
-  { lines: 1, set: "houses", size: "MS", angle: "eye", move: "pull", x: 0, pose: "walk" },
+  { lines: 1, set: "porch", size: "MS", at: "door", act: "walkIn>stand:confused@0.9", cam: "pull", to: "stand", fx: "door" },
   // 016 Cars are parked in the streets. Shops are open. Lights are still on.
-  // passes cars, shop doors, lit signs
-  { lines: 1, set: "street", size: "WS", angle: "eye", move: "track", x: 0, pose: "walk", view: "back" },
+  { lines: 1, set: "street", size: "WS", at: "road", act: "walkAway:confused", cam: "push", angle: "high" },
   // 017 But there isn’t a single person anywhere.
-  // peers in, frowns
-  { lines: 1, set: "street", size: "MCU", angle: "eye", move: "slide", x: 0, mood: "worried" },
+  { lines: 1, set: "street", size: "MCU", at: "shop", act: "peer:worried", cam: "left" },
   // 018 You begin searching nearby houses.
-  // knocks, leans to window
-  { lines: 1, set: "houses", size: "MS", angle: "eye", move: "track", x: 0 },
+  { lines: 1, set: "houses", size: "MS", at: "door", act: "knock>peer:worried@1.3", cam: "right", dir: -1 },
   // 019 Nothing.
-  // calls out, waits
-  { lines: 1, set: "houses", size: "CU", angle: "eye", move: "hold", x: 0 },
+  { lines: 1, set: "porch", size: "CU", at: "stand", act: "shout", cam: "hold" },
   // 020 For the first few hours, you might feel excited.
-  // spins, arms out, grins
-  { lines: 1, set: "street", size: "MS", angle: "eye", move: "push", x: 0, mood: "smile" },
+  { lines: 1, set: "street", size: "MS", at: "road", act: "arms:smile>spin:smile@1", cam: "push" },
   // 021 No school. No work. No responsibilities.
-  // lies back, looks at sky
-  { lines: 1, set: "street", size: "WS", angle: "high", move: "slide", x: 0, pose: "lie" },
+  { lines: 1, set: "street", size: "WS", at: "road", act: "lie>sleep@2.2", cam: "right", angle: "high" },
   // 022 But that excitement doesn’t last.
-  // smile fades
-  { lines: 1, set: "street", size: "MCU", angle: "eye", move: "pull", x: 0, pose: "sit", mood: "worried" },
+  { lines: 1, set: "street", size: "MCU", at: "curb", act: "floor:smile>down:worried@0.9", cam: "pull" },
   // 023 Because eventually, one question enters your mind.
-  // looks up, thinking
-  { lines: 1, set: "street", size: "CU", angle: "eye", move: "push", x: 0.8, mood: "confused" },
+  { lines: 1, set: "street", size: "CU", at: "curb", act: "lookUp:confused", cam: "push", frame: "left" },
   // 024 What if everyone is really gone?
-  // stares down the avenue
-  { lines: 1, set: "street", size: "EWS", angle: "overhead", move: "crane", x: 0, fade: true }
+  { lines: 1, set: "street", size: "EWS", at: "road", act: "back", cam: "rise", angle: "high", fade: true }
 ];
-const Day01 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "Day01", shots: SHOTS });
+const Day01 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "Day01", shots: Day01_SHOTS });
 
 ;// ./src/scenes/Day03.tsx
 
@@ -87702,47 +88747,33 @@ const Day01 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "D
 
 const Day03_SHOTS = [
   // 025 DAY 3 — THE WORLD STARTS CHANGING
-  // title card: Day 3, The World Starts Changing
-  { lines: 1, set: "street", size: "WS", angle: "eye", move: "hold", title: ["Day 3", "The World Starts Changing"], fade: true },
+  { lines: 1, set: "street", size: "WS", cam: "push", focus: "avenue", title: ["DAY 3", "The World Starts Changing"], fade: true },
   // 026 You begin exploring.
-  // looks around with a map
-  { lines: 1, set: "street", size: "MS", angle: "eye", move: "track", x: -0.8, pose: "walk", mood: "confused" },
+  { lines: 1, set: "street", size: "MS", at: "stand", act: "walk>map@1.3", cam: "right" },
   // 027 Supermarkets are full of food.
-  // walks between full shelves
-  { lines: 1, set: "market", size: "WS", angle: "eye", move: "push", x: 0, pose: "walk" },
+  { lines: 1, set: "market", size: "WS", at: "left", act: "walkIn:confused", cam: "push", to: "stand" },
   // 028 Restaurants are abandoned.
-  // looks in at untouched meals
-  { lines: 1, set: "diner", size: "MS", angle: "eye", move: "slide", x: 0 },
+  { lines: 1, set: "diner", size: "MS", at: "stand", act: "peer:worried", cam: "left" },
   // 029 Vehicles are available everywhere.
-  // tries a car door, it opens
-  { lines: 1, set: "street", size: "WS", angle: "low", move: "track", x: 0, pose: "walk" },
+  { lines: 1, set: "street", size: "WS", at: "road", act: "walk>reach@2.2", cam: "right", angle: "low", to: "car", fx: "cardoor" },
   // 030 But there’s a problem.
-  // pauses, concerned
-  { lines: 1, set: "street", size: "MCU", angle: "eye", move: "push", x: 0, mood: "worried" },
+  { lines: 1, set: "street", size: "MCU", at: "car", act: "turnL:worried>look:worried@0.6", cam: "push" },
   // 031 Modern cities depend on people constantly maintaining them.
-  // looks up at the lines
-  { lines: 1, set: "substation", size: "EWS", angle: "high", move: "push", x: 0 },
+  { lines: 1, set: "substation", size: "EWS", at: "stand", act: "back>lookUp@1", cam: "push", angle: "high", pack: true },
   // 032 Electricity networks require monitoring.
-  // reads warning sign; hut chair empty
-  { lines: 1, set: "substation", size: "MS", angle: "low", move: "tilt", x: -0.8, view: "back" },
+  { lines: 1, set: "substation", size: "MS", at: "hut", act: "peer:worried", cam: "tilt", angle: "low", focus: "hut" },
   // 033 Water systems require maintenance.
-  // watches idle control desk
-  { lines: 1, set: "pump", size: "MS", angle: "eye", move: "slide", x: 0 },
+  { lines: 1, set: "plant", size: "MS", at: "stand", act: "down:confused>turnR@1", cam: "left" },
   // 034 Communication networks need functioning equipment and power.
-  // holds phone up, weak signal
-  { lines: 1, set: "roof", size: "WS", angle: "low", move: "tilt", x: 0 },
+  { lines: 1, set: "roof", size: "WS", at: "mast", act: "phone>reach@1.6>phone:worried@2.5", cam: "tilt", angle: "low" },
   // 035 You might still have electricity and running water.
-  // turns tap, flicks switch: both work
-  { lines: 1, set: "kitchen", size: "CU", angle: "eye", move: "hold", x: 0 },
+  { lines: 1, set: "kitchen", size: "CU", at: "sink", act: "press>reach@1.3", cam: "hold", fx: "tap", focus: "tap" },
   // 036 But you cannot assume they’ll last forever.
-  // glances at the bulb, doubtful
-  { lines: 1, set: "kitchen", size: "MCU", angle: "eye", move: "push", x: 0, mood: "worried" },
+  { lines: 1, set: "kitchen", size: "MCU", at: "stand", act: "lookUp:confused>stand:worried@1.6", cam: "push" },
   // 037 You begin collecting essential supplies and searching for a safe place to stay.
-  // loads water and tins, checks a list
-  { lines: 1, set: "market", size: "MS", angle: "eye", move: "pull", x: 0, pose: "walk" },
+  { lines: 1, set: "market", size: "MS", at: "cart", act: "push>hold@2.2>map@3.3", cam: "pull", fx: "cart", dir: 1 },
   // 038 For the first time, survival becomes your only responsibility.
-  // sets bag down, locks door
-  { lines: 1, set: "saferoom", size: "WS", angle: "eye", move: "push", x: 0, pose: "walk" }
+  { lines: 1, set: "saferoom", size: "WS", at: "door", act: "carry>walk@0.6>reach:determined@3", cam: "push", to: "stand", dir: -1 }
 ];
 const Day03 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "Day03", shots: Day03_SHOTS });
 
@@ -87752,35 +88783,25 @@ const Day03 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "D
 
 const Day07_SHOTS = [
   // 039 DAY 7 — NO ONE IS COMING
-  // title card: Day 7, No One Is Coming
-  { lines: 1, set: "street", size: "WS", angle: "eye", move: "hold", title: ["Day 7", "No One Is Coming"], fade: true },
+  { lines: 1, set: "street", size: "WS", cam: "hold", focus: "far", title: ["DAY 7", "No One Is Coming"], fade: true },
   // 040 A week has passed.
-  // tallies seven marks
-  { lines: 1, set: "table", size: "CU", angle: "top-down", move: "slide", items: ["tally"], candle: true, fade: true },
+  { lines: 1, set: "table", size: "CU", cam: "push", angle: "top", fx: "tally" },
   // 041 You’ve tried calling emergency numbers, sending messages, and searching online.
-  // emergency call, message, search
-  { lines: 1, set: "saferoom", size: "MS", angle: "eye", move: "push", x: 0, pose: "sit" },
+  { lines: 1, set: "saferoom", size: "MS", at: "desk", act: "call>write@1.4>phone:worried@2.8", cam: "push" },
   // 042 Nothing.
-  // puts phone down
-  { lines: 1, set: "saferoom", size: "CU", angle: "eye", move: "hold", x: -0.8 },
-  // 043 You start realizing that even the most advanced technology cannot replace the pe
-  // looks at rows of blinking racks
-  { lines: 1, set: "substation", size: "WS", angle: "eye", move: "push", x: 0, view: "back" },
+  { lines: 1, set: "saferoom", size: "CU", at: "desk", act: "phone:worried>sit:worried@0.3", cam: "hold", frame: "left" },
+  // 043 You start realizing that even the most advanced technology cannot replace the people opera
+  { lines: 1, set: "server", size: "WS", at: "stand", act: "back>turnR:worried@3", cam: "push" },
   // 044 Your biggest problem isn’t finding food.
-  // looks past the food
-  { lines: 1, set: "market", size: "MS", angle: "eye", move: "slide", x: 0, pose: "sit" },
+  { lines: 1, set: "market", size: "MS", at: "floor", act: "floor>hold:worried@0.8", cam: "right" },
   // 045 It’s uncertainty.
-  // eyes drift to the dark corner
-  { lines: 1, set: "market", size: "CU", angle: "eye", move: "push", roll: 0.09, x: 0, mood: "worried" },
+  { lines: 1, set: "market", size: "CU", at: "stand", act: "turnR:worried", cam: "push", angle: "dutch" },
   // 046 How long will the electricity last? Will the water supply continue?
-  // watches each in turn
-  { lines: 2, set: "kitchen", size: "CU", angle: "eye", move: "hold", x: 0 },
+  { lines: 2, set: "kitchen", size: "CU", cam: "left", focus: "bulb", fx: "drip" },
   // 047 What happens when something breaks?
-  // flinches at a bang outside
-  { lines: 1, set: "saferoom", size: "MCU", angle: "eye", move: "push", x: 0, mood: "worried" },
+  { lines: 1, set: "saferoom", size: "MCU", at: "stand", act: "stand>flinch:surprised@0.5", cam: "push" },
   // 048 And most importantly… Are you really the only person left?
-  // calls out across the city
-  { lines: 2, set: "roof", size: "EWS", angle: "high", move: "pull", x: 0, view: "back", fade: true }
+  { lines: 2, set: "roof", size: "EWS", at: "stand", act: "shout:worried>look:worried@2.6", cam: "pull", angle: "high" }
 ];
 const Day07 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "Day07", shots: Day07_SHOTS });
 
@@ -87790,35 +88811,25 @@ const Day07 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "D
 
 const Day10_SHOTS = [
   // 049 DAY 10 — THE FIRST BIG PROBLEM
-  // title card: Day 10, The First Big Problem
-  { lines: 1, set: "bedroom", size: "WS", angle: "eye", move: "hold", title: ["Day 10", "The First Big Problem"], fade: true },
+  { lines: 1, set: "bedroom", size: "WS", at: "lie", act: "sleep", cam: "pull", angle: "high", title: ["DAY 10", "The First Big Problem"], fade: true },
   // 050 You wake up and discover that the power is gone.
-  // sees the dead clock
-  { lines: 1, set: "bedroom", size: "MS", angle: "eye", move: "push", x: 0, pose: "sit" },
+  { lines: 1, set: "bedroom", size: "MS", at: "sit", act: "sit>look:confused@1>sit:surprised@2.2", cam: "push" },
   // 051 Your refrigerator is no longer working.
-  // opens it, warm air, winces
-  { lines: 1, set: "kitchen", size: "MS", angle: "eye", move: "hold", x: 0, mood: "worried" },
+  { lines: 1, set: "kitchen", size: "MS", at: "fridge", act: "reach>flinch:worried@1.1", cam: "right", fx: "fridge" },
   // 052 The lights don’t turn on. Your phone battery is running low.
-  // flips switch twice; battery at low
-  { lines: 2, set: "kitchen", size: "CU", angle: "eye", move: "slide", x: 0 },
+  { lines: 2, set: "kitchen", size: "CU", at: "switch", act: "press:confused>phone:worried@1.8", cam: "push", dir: -1 },
   // 053 You can no longer depend on the systems that made everyday life comfortable.
-  // looks at dark signals and signs
-  { lines: 1, set: "street", size: "WS", angle: "eye", move: "pull", x: -0.8, view: "back" },
+  { lines: 1, set: "bedroom", size: "WS", at: "window", act: "back", cam: "pull", focus: "window" },
   // 054 You begin prioritizing basic necessities.
-  // lays out priorities
-  { lines: 1, set: "table", size: "MS", angle: "top-down", move: "slide", items: ["water", "food", "bed"] },
-  // 055 Clean drinking water. Food that doesn’t require refrigeration. A secure place to
-  // water jugs, tins, then bedding and lock
-  { lines: 3, set: "table", size: "CU", angle: "top-down", move: "slide", items: ["water"] },
+  { lines: 1, set: "saferoom", size: "MS", at: "floor", act: "kneel:determined", cam: "right", angle: "high", pack: true },
+  // 055 Clean drinking water. Food that doesn’t require refrigeration. A secure place to sleep.
+  { lines: 3, set: "table", size: "CU", cam: "right", angle: "top", fx: "water+food+bed" },
   // 056 And a reliable way to communicate, if any network remains available.
-  // turns a hand-crank radio dial
-  { lines: 1, set: "roof", size: "MCU", angle: "eye", move: "push", x: 0.8, pose: "sit" },
+  { lines: 1, set: "roof", size: "MCU", at: "radio", act: "wind:determined", cam: "push" },
   // 057 The world hasn’t disappeared.
-  // sits with candle
-  { lines: 1, set: "street", size: "EWS", angle: "high", move: "hold", x: 0, pose: "sit", candle: true },
+  { lines: 1, set: "saferoom", size: "EWS", at: "seat", act: "hug:worried", cam: "hold", focus: "window" },
   // 058 But the world you knew is slowly becoming unusable.
-  // steps over weeds in a crack
-  { lines: 1, set: "street", size: "WS", angle: "low", move: "slide", x: 0, pose: "walk", fade: true }
+  { lines: 1, set: "street", size: "WS", at: "road", act: "walk:worried", cam: "left", angle: "low" }
 ];
 const Day10 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "Day10", shots: Day10_SHOTS });
 
@@ -87828,38 +88839,27 @@ const Day10 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "D
 
 const Day15_SHOTS = [
   // 059 DAY 15 — THE PSYCHOLOGICAL EFFECT
-  // title card: Day 15, The Psychological Effect
-  { lines: 1, set: "saferoom", size: "WS", angle: "eye", move: "hold", title: ["Day 15", "The Psychological Effect"], fade: true },
+  { lines: 1, set: "saferoom", size: "WS", cam: "push", focus: "window", title: ["DAY 15", "The Psychological Effect"], fade: true },
   // 060 Something unexpected begins happening.
-  // hugs knees
-  { lines: 1, set: "saferoom", size: "MS", angle: "eye", move: "push", x: -0.8, pose: "sit" },
+  { lines: 1, set: "saferoom", size: "MS", at: "seat", act: "hug", cam: "push" },
   // 061 You miss ordinary human interactions.
-  // starts to speak, stops
-  { lines: 1, set: "diner", size: "MS", angle: "eye", move: "hold", x: 0 },
+  { lines: 1, set: "diner", size: "MS", at: "sit", act: "sit>sit:smile@0.8>down:worried@1.8", cam: "push" },
   // 062 You miss hearing someone complain.
-  // turns as if someone spoke
-  { lines: 1, set: "station", size: "WS", angle: "eye", move: "slide", x: 0, mood: "surprised" },
+  { lines: 1, set: "station", size: "WS", at: "sit", act: "sitSide>turnL:surprised@0.9", cam: "left" },
   // 063 You miss conversations that once seemed completely unimportant.
-  // touches a name scratched in a desk
-  { lines: 1, set: "school", size: "MS", angle: "eye", move: "push", x: 0, pose: "walk" },
+  { lines: 1, set: "school", size: "MS", at: "door", act: "walkIn>peer@1.8>down:worried@2.8", cam: "left", to: "desk" },
   // 064 You turn on the radio just to hear another human voice.
-  // winds radio, closes eyes
-  { lines: 1, set: "saferoom", size: "CU", angle: "eye", move: "push", x: 0, eyes: "closed" },
+  { lines: 1, set: "saferoom", size: "CU", at: "floor", act: "wind>floor@1.4>sleep@2.4", cam: "push", focus: "radio" },
   // 065 Even prerecorded broadcasts begin to feel comforting.
-  // small smile, leans on wall
-  { lines: 1, set: "saferoom", size: "MCU", angle: "eye", move: "hold", x: 0, mood: "smile", candle: true },
+  { lines: 1, set: "saferoom", size: "MCU", at: "floor", act: "floor>floor:smile@1.3", cam: "hold", frame: "right" },
   // 066 Because survival isn’t only about physical needs.
-  // looks at packed supplies, then away
-  { lines: 1, set: "saferoom", size: "MS", angle: "side", move: "slide", x: 0, pose: "sit" },
+  { lines: 1, set: "saferoom", size: "MS", at: "stand", act: "down>turnR:worried@1.6", cam: "right" },
   // 067 Human beings are social.
-  // looks up at printed faces
-  { lines: 1, set: "street", size: "WS", angle: "eye", move: "push", x: 0 },
+  { lines: 1, set: "street", size: "WS", at: "billboard", act: "back>lookUp:worried@0.8", cam: "push", focus: "billboard", fx: "billboard" },
   // 068 And living without other people changes how you experience the world.
-  // eyes wet, breathes out
-  { lines: 1, set: "saferoom", size: "CU", angle: "eye", move: "push", x: 0, mood: "worried" },
+  { lines: 1, set: "saferoom", size: "CU", at: "stand", act: "breathe:worried>down:worried@2.2", cam: "push" },
   // 069 The silence becomes harder to ignore.
-  // lies still
-  { lines: 1, set: "saferoom", size: "WS", angle: "high", move: "pull", x: -0.8, pose: "lie", fade: true }
+  { lines: 1, set: "saferoom", size: "WS", at: "floor", act: "hug:worried", cam: "pull", angle: "high", fade: true }
 ];
 const Day15 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "Day15", shots: Day15_SHOTS });
 
@@ -87869,41 +88869,29 @@ const Day15 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "D
 
 const Day20_SHOTS = [
   // 070 DAY 20 — THE CITY IS NO LONGER THE SAME
-  // title card: Day 20, The City Is No Longer the Same
-  { lines: 1, set: "station", size: "WS", angle: "eye", move: "hold", title: ["Day 20", "The City Is No Longer the Same"], fade: true },
+  { lines: 1, set: "station", size: "WS", cam: "right", focus: "tunnel", title: ["DAY 20", "The City Is No Longer the Same"], fade: true },
   // 071 You explore places you once visited every day.
-  // follows an old daily route
-  { lines: 1, set: "street", size: "MS", angle: "eye", move: "track", x: 0, pose: "walk", view: "back" },
+  { lines: 1, set: "street", size: "MS", at: "road", act: "walkAway", cam: "pull", pack: true },
   // 072 Schools.
-  // looks in
-  { lines: 1, set: "school", size: "WS", angle: "eye", move: "push", x: 0 },
+  { lines: 1, set: "school", size: "WS", at: "door", act: "walkIn>stand:worried@0.6", cam: "push", pack: true },
   // 073 Shopping malls.
-  // walks past shutters
-  { lines: 1, set: "mall", size: "WS", angle: "high", move: "slide", x: 0, pose: "walk" },
+  { lines: 1, set: "mall", size: "WS", at: "left", act: "walk", cam: "push", angle: "high", pack: true },
   // 074 Restaurants.
-  // passes without stopping
-  { lines: 1, set: "diner", size: "WS", angle: "eye", move: "hold", x: 0, pose: "walk" },
+  { lines: 1, set: "diner", size: "WS", at: "right", act: "walk", cam: "left", pack: true, dir: -1 },
   // 075 Train stations.
-  // looks down the dark tunnel
-  { lines: 1, set: "station", size: "WS", angle: "low", move: "push", x: 0 },
-  // 076 Everything is still there. But without people, these places feel completely diff
-  // turns, taking it in
-  { lines: 2, set: "mall", size: "MS", angle: "eye", move: "orbit", x: 0 },
+  { lines: 1, set: "station", size: "WS", at: "edge", act: "turnR:worried", cam: "push", angle: "low", pack: true },
+  // 076 Everything is still there. But without people, these places feel completely different.
+  { lines: 2, set: "mall", size: "MS", at: "stand", act: "back>stand:worried@1.5>turnL@3>lookUp:worried@4.4", cam: "orbit", pack: true },
   // 077 You begin to understand something.
-  // realisation settles
-  { lines: 1, set: "roof", size: "MCU", angle: "eye", move: "push", x: 0 },
+  { lines: 1, set: "roof", size: "MCU", at: "stand", act: "down>lookUp:surprised@0.8", cam: "push" },
   // 078 A city isn’t just made of buildings, roads, and machines.
-  // surveys roads and towers
-  { lines: 1, set: "roof", size: "WS", angle: "eye", move: "slide", x: -0.8, view: "back" },
+  { lines: 1, set: "roof", size: "WS", at: "stand", act: "back", cam: "right", angle: "high", frame: "left" },
   // 079 It’s made of millions of people keeping everything running.
-  // sees dark consoles and cold mugs
-  { lines: 1, set: "substation", size: "MS", angle: "eye", move: "slide", x: 0 },
+  { lines: 1, set: "server", size: "MS", at: "stand", act: "walkIn>stand:worried@1.2", cam: "right" },
   // 080 And without them, even the biggest cities become fragile.
-  // skirts a flooded pothole
-  { lines: 1, set: "street", size: "WS", angle: "low", move: "hold", x: 0, pose: "walk" },
-  // 081 You start thinking about leaving the city and finding a more sustainable place t
-  // traces a route out to a river
-  { lines: 1, set: "table", size: "MCU", angle: "top-down", move: "push", items: ["map"], fade: true }
+  { lines: 1, set: "street", size: "WS", at: "road", act: "walk:worried", cam: "right", angle: "high", dir: -1 },
+  // 081 You start thinking about leaving the city and finding a more sustainable place to live.
+  { lines: 1, set: "table", size: "CU", cam: "push", angle: "top", fx: "map", fade: true }
 ];
 const Day20 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "Day20", shots: Day20_SHOTS });
 
@@ -87913,38 +88901,27 @@ const Day20 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "D
 
 const Day25_SHOTS = [
   // 082 DAY 25 — A NEW WAY OF LIVING
-  // title card: Day 25, A New Way of Living
-  { lines: 1, set: "houses", size: "WS", angle: "eye", move: "hold", title: ["Day 25", "A New Way of Living"], fade: true },
+  { lines: 1, set: "garden", size: "WS", cam: "pull", focus: "barrel", title: ["DAY 25", "A New Way of Living"], fade: true },
   // 083 Your priorities have completely changed.
-  // rolls sleeves, determined
-  { lines: 1, set: "houses", size: "MS", angle: "eye", move: "push", x: 0, mood: "determined" },
+  { lines: 1, set: "garden", size: "MS", at: "stand", act: "sleeves:determined>present:determined@1.6", cam: "push" },
   // 084 You no longer care about expensive possessions or entertainment.
-  // pushes a dead game console aside
-  { lines: 1, set: "saferoom", size: "MS", angle: "eye", move: "slide", x: 0 },
+  { lines: 1, set: "saferoom", size: "MS", at: "shelf", act: "hold>reach@1.4>stand:determined@2.8", cam: "right" },
   // 085 You care about things that keep you alive.
-  // picks up a water filter
-  { lines: 1, set: "saferoom", size: "CU", angle: "eye", move: "push", x: 0 },
+  { lines: 1, set: "saferoom", size: "CU", at: "shelf", act: "hold:determined", cam: "push" },
   // 086 Water. Food. Shelter.
-  // water, food, then tarp shelter
-  { lines: 3, set: "table", size: "CU", angle: "top-down", move: "slide", items: ["water", "food", "bed"] },
+  { lines: 3, set: "table", size: "CU", cam: "hold", angle: "top", fx: "water+food" },
   // 087 Basic medical supplies. Reliable tools.
-  // first aid kit, then axe and knife roll
-  { lines: 2, set: "table", size: "CU", angle: "top-down", move: "slide", items: ["medkit", "tools"] },
+  { lines: 2, set: "table", size: "CU", cam: "right", angle: "top", fx: "medkit+tools" },
   // 088 You establish routines.
-  // same morning steps, brisk
-  { lines: 1, set: "bedroom", size: "MS", angle: "eye", move: "push", x: 0 },
+  { lines: 1, set: "bedroom", size: "MS", at: "window", act: "kneel:determined>present:determined@1.2", cam: "push" },
   // 089 You monitor your supplies.
-  // counts jars, marks chart
-  { lines: 1, set: "saferoom", size: "OTS", angle: "eye", move: "push", x: -0.8, view: "back" },
+  { lines: 1, set: "saferoom", size: "MS", at: "desk", act: "write", cam: "left", angle: "high" },
   // 090 You look for ways to preserve food and maintain access to clean water.
-  // filters water, hangs food to dry
-  { lines: 1, set: "houses", size: "WS", angle: "eye", move: "slide", x: 0 },
+  { lines: 1, set: "garden", size: "WS", at: "beds", act: "walk>reach@1.2>kneel@2.8", cam: "right", to: "barrel" },
   // 091 Every decision matters because there is nobody else to solve your problems.
-  // weighs two cans, chooses one
-  { lines: 1, set: "saferoom", size: "MCU", angle: "eye", move: "push", x: 0, pose: "sit", mood: "confused" },
+  { lines: 1, set: "saferoom", size: "MCU", at: "desk", act: "compare:confused>hold:determined@3", cam: "push" },
   // 092 You are responsible for everything.
-  // shoulders pack
-  { lines: 1, set: "roof", size: "WS", angle: "low", move: "crane", x: 0, mood: "determined", fade: true }
+  { lines: 1, set: "roof", size: "WS", at: "stand", act: "pack>present:determined@1.4", cam: "rise", angle: "low", pack: true, fade: true }
 ];
 const Day25 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "Day25", shots: Day25_SHOTS });
 
@@ -87954,71 +88931,49 @@ const Day25 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "D
 
 const Day30_SHOTS = [
   // 093 DAY 30 — THE REALIZATION
-  // title card: Day 30, The Realization
-  { lines: 1, set: "bedroom", size: "WS", angle: "eye", move: "hold", title: ["Day 30", "The Realization"], fade: true },
+  { lines: 1, set: "bedroom", size: "WS", cam: "push", focus: "window", title: ["DAY 30", "The Realization"], fade: true },
   // 094 Thirty days have passed.
-  // draws the thirtieth mark
-  { lines: 1, set: "table", size: "CU", angle: "top-down", move: "slide", items: ["tally"] },
+  { lines: 1, set: "table", size: "CU", cam: "push", angle: "top", fx: "tally" },
   // 095 You wake up, look outside, and see the same empty streets.
-  // looks out at the same street
-  { lines: 1, set: "bedroom", size: "WS", angle: "high", move: "pull", x: -0.8, view: "back" },
+  { lines: 1, set: "bedroom", size: "WS", at: "window", act: "back", cam: "pull" },
   // 096 But you’re no longer the same person who woke up on Day 1.
-  // studies own face, steadier
-  { lines: 1, set: "bedroom", size: "MCU", angle: "eye", move: "push", x: 0, mood: "determined" },
+  { lines: 1, set: "bedroom", size: "MCU", at: "window", act: "stand>breathe@1.2>present:determined@2.4", cam: "push" },
   // 097 You’ve learned to live without electricity.
-  // lights candle with practised hand
-  { lines: 1, set: "saferoom", size: "MS", angle: "eye", move: "slide", x: 0, pose: "sit", candle: true },
+  { lines: 1, set: "saferoom", size: "MS", at: "desk", act: "reach:determined>sit:smile@1.4", cam: "left" },
   // 098 You’ve learned to manage your supplies.
-  // ticks off supplies
-  { lines: 1, set: "table", size: "CU", angle: "top-down", move: "push", items: ["chart"] },
+  { lines: 1, set: "table", size: "CU", cam: "push", angle: "top", fx: "chart" },
   // 099 You’ve learned that comfort and survival are two very different things.
-  // looks from soft old photo to filter
-  { lines: 1, set: "houses", size: "MS", angle: "side", move: "hold", x: 0, pose: "sit" },
+  { lines: 1, set: "garden", size: "MS", at: "porch", act: "cup>cup:smile@2.4", cam: "push" },
   // 100 But there’s one problem you still cannot solve.
-  // turns the dial again
-  { lines: 1, set: "roof", size: "MCU", angle: "eye", move: "push", x: 0, pose: "sit" },
+  { lines: 1, set: "roof", size: "MCU", at: "radio", act: "wind:worried", cam: "push" },
   // 101 You don’t know if anyone else is alive.
-  // calls, then waits
-  { lines: 1, set: "roof", size: "EWS", angle: "high", move: "pull", x: 0 },
+  { lines: 1, set: "roof", size: "EWS", at: "stand", act: "shout>stand:worried@1.5", cam: "pull", angle: "high" },
   // 102 And that uncertainty may be harder to live with than anything else.
-  // holds still, eyes search
-  { lines: 1, set: "roof", size: "CU", angle: "eye", move: "push", x: 0.8, mood: "worried" },
+  { lines: 1, set: "roof", size: "CU", at: "stand", act: "stand:worried>turnR:worried@2.2", cam: "push", frame: "right" },
   // 103 Because after thirty days, you’ve discovered something important.
-  // sits on ledge
-  { lines: 1, set: "roof", size: "MS", angle: "side", move: "orbit", x: -0.8, pose: "sit" },
+  { lines: 1, set: "roof", size: "MS", at: "ledge", act: "floor>lookUp@2.5", cam: "orbit", frame: "left" },
   // 104 Human civilization isn’t simply technology.
-  // technology alone, unlit
-  { lines: 1, set: "substation", size: "WS", angle: "eye", move: "push" },
+  { lines: 1, set: "substation", size: "WS", cam: "push", focus: "yard" },
   // 105 It isn’t buildings, roads, or machines.
-  // roads, buildings, stopped machines
-  { lines: 1, set: "street", size: "WS", angle: "low", move: "tilt" },
+  { lines: 1, set: "street", size: "WS", cam: "tilt", angle: "low", focus: "far" },
   // 106 It’s people.
-  // looks straight to camera
-  { lines: 1, set: "roof", size: "CU", angle: "eye", move: "hold", x: 0 },
+  { lines: 1, set: "roof", size: "CU", at: "stand", act: "stand:determined", cam: "push" },
   // 107 People maintaining systems.
-  // a jacket on the chair
-  { lines: 1, set: "substation", size: "MS", angle: "eye", move: "slide", memory: true, items: ["cups"], fade: true },
+  { lines: 1, set: "plant", size: "WS", cam: "right", focus: "gauges", fx: "memory", memory: true, fade: true },
   // 108 People helping each other.
-  // two cups, one scarf, no people
-  { lines: 1, set: "diner", size: "MS", angle: "eye", move: "slide", memory: true, items: ["cups"], fade: true },
+  { lines: 1, set: "diner", size: "MS", cam: "right", focus: "table", fx: "memory", memory: true, fade: true },
   // 109 People making ordinary life possible.
-  // traces of care, no people
-  { lines: 1, set: "market", size: "MS", angle: "eye", move: "slide", memory: true, items: ["drawing"], fade: true },
+  { lines: 1, set: "market", size: "MS", cam: "right", focus: "till", fx: "memory", memory: true, fade: true },
   // 110 And without them…
-  // bows head
-  { lines: 1, set: "roof", size: "WS", angle: "eye", move: "hold", x: -0.8, view: "back", eyes: "closed" },
+  { lines: 1, set: "roof", size: "WS", at: "ledge", act: "floor>down:worried@1.2", cam: "push" },
   // 111 The world may still look the same.
-  // same framing as opening
-  { lines: 1, set: "street", size: "EWS", angle: "high", move: "hold" },
+  { lines: 1, set: "street", size: "EWS", cam: "hold", angle: "high", focus: "avenue" },
   // 112 But it is no longer the same world.
-  // sits with one candle
-  { lines: 1, set: "roof", size: "EWS", angle: "high", move: "pull", x: 0, pose: "sit", view: "back", candle: true, fade: true },
+  { lines: 1, set: "roof", size: "EWS", at: "ledge", act: "floor", cam: "pull", angle: "high", fx: "candle", fade: true },
   // 113 This is Survival Logic.
-  // end card: Survival Logic
-  { lines: 1, set: "roof", size: "WS", angle: "eye", move: "hold", title: ["Survival Logic", ""] },
+  { lines: 1, set: "roof", size: "WS", cam: "hold", angle: "high", focus: "skyline", title: ["Survival Logic", ""] },
   // 114 Smart decisions under pressure, one story at a time.
-  // tagline appears
-  { lines: 1, set: "roof", size: "WS", angle: "eye", move: "hold", title: ["Survival Logic", "Smart decisions under pressure, one story at a time."], fade: true }
+  { lines: 1, set: "roof", size: "WS", cam: "push", angle: "high", focus: "skyline", title: ["Survival Logic", "Smart decisions under pressure, one story at a time."], fade: true }
 ];
 const Day30 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "Day30", shots: Day30_SHOTS });
 
@@ -130468,7 +131423,7 @@ addSequenceStackTraces(Folder);
 /******/ 	
 /******/ 	/* webpack/runtime/getFullHash */
 /******/ 	(() => {
-/******/ 		__webpack_require__.h = () => ("f08d220ab992315a")
+/******/ 		__webpack_require__.h = () => ("d0cca0d849f01672")
 /******/ 	})();
 /******/ 	
 /******/ 	/* webpack/runtime/global */
@@ -130664,7 +131619,7 @@ addSequenceStackTraces(Folder);
 /******/ 	// This entry module is referenced by other modules so it can't be inlined
 /******/ 	__webpack_require__(6507);
 /******/ 	__webpack_require__(3999);
-/******/ 	__webpack_require__(3663);
+/******/ 	__webpack_require__(5522);
 /******/ 	__webpack_require__(3610);
 /******/ 	var __webpack_exports__ = __webpack_require__(3482);
 /******/ 	
