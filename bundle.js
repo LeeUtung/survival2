@@ -87571,7 +87571,7 @@ const EXTERIORS = {
   houses: exterior(Houses, { stand: [0, 0, -2], door: [-5.25, 0, -6.4], path: [0, 0, -4], porch: [1, 0, -1.5] }, { houses: { p: [0, 1.8, -8.5], h: 7 } }, { x: 8, y: 30, z: 14 }),
   garden: exterior(Garden, { stand: [0, 0, -2], beds: [-0.7, 0, -2.6], barrel: [1.1, 0, -2.4], stove: [-2.6, 0, -1], porch: [0, 0, -1] }, { barrel: { p: [2, 0.9, -2.7], h: 2 }, beds: { p: [-1.9, 0.4, -2.9], h: 1.8 } }, { x: 8, y: 30, z: 14 }),
   substation: exterior(Substation, { stand: [-1.6, 0, -2.4], hut: [3.6, 0, -2.6] }, { hut: { p: [5.6, 1.6, -5], h: 3 }, wires: { p: [0, 6, -13], h: 11 }, yard: { p: [-2, 1.8, -8], h: 6 } }, { x: 8, y: 30, z: 14 }),
-  roof: exterior(Roof, { stand: [0, 0, -2.6], ledge: [-1.2, 0.2, -3.45], mast: [3.2, 0, -1.3], radio: [1.2, 0, -2.5] }, { skyline: { p: [0, -2.5, -30], h: 24 }, radio: { p: [1.95, 0.55, -3.15], h: 0.9 }, mast: { p: [4.6, 3, -3.3], h: 3.6 } })
+  roof: exterior(Roof, { stand: [0, 0, -2.6], ledge: [-1.2, 0.2, -3.45], mast: [3.2, 0, -1.3], radio: [1.2, 0, -2.5], radioSide: [1.35, 0, -2.8] }, { skyline: { p: [0, -2.5, -30], h: 24 }, radio: { p: [1.95, 0.55, -3.15], h: 0.9 }, mast: { p: [4.6, 3, -3.3], h: 3.6 } })
 };
 
 ;// ./src/environments/Inserts.tsx
@@ -88106,7 +88106,7 @@ const INTERIORS = {
   diner: interior(Diner, { stand: [0, 0, -1.6], sit: [-2.2, 0, -1.2], right: [1.4, 0, -1.4] }, { table: { p: [-1.55, 0.85, -1.3], h: 1.7 }, booth: { p: [2.5, 1, -2.8], h: 2.4 } }),
   saferoom: interior(
     SafeRoom,
-    { stand: [0.3, 0, -1.5], desk: [-1.7, 0, -2.95], floor: [0.7, 0, -1.6], seat: [2.1, 0.18, -3.1], door: [3.4, 0, -2.6], shelf: [-3.6, 0, -2.6] },
+    { stand: [0.3, 0, -1.5], desk: [-1.7, 0, -2.95], floor: [0.7, 0, -1.6], seat: [2.1, 0.18, -3.1], door: [3.4, 0, -2.6], shelf: [-3.6, 0, -2.6], radioSide: [-0.45, 0, -2.35] },
     { desk: { p: [-1.7, 0.85, -2.5], h: 1.6 }, shelf: { p: [-4.1, 1.15, -3.6], h: 2.3 }, radio: { p: [-1.05, 0.95, -2.7], h: 0.9 }, tally: { p: [-2.15, 2.45, -3.95], h: 1.4 }, window: { p: [2.1, 2.1, -3.9], h: 2.2 }, candle: { p: [-2.35, 1, -2.55], h: 1 } }
   ),
   server: interior(Server, { stand: [0, 0, -1.4] }, { racks: { p: [0.9, 1.3, -3], h: 2.8 } }),
@@ -88248,6 +88248,12 @@ const ACTIONS = {
   call: ({ t }) => ({ rig: rig({ handR: [0.95, 0.2], elbowR: [1.6, 1.55], tilt: 0.1 + Math.sin(t) * 0.03 }), held: "phone" }),
   remote: ({ t, dir }) => ({ rig: { ...ACTIONS.sitSide({ t, dir, phase: 0 }).rig, handR: [1.55 * dir, 2], elbowR: [0.75 * dir, 2.35] }, view: "side", held: "remote" }),
   reach: ({ dir }) => ({ rig: rig({ lean: 0.18 * dir, handR: [1.75 * dir, 1.7], elbowR: [1 * dir, 1.9] }), turn: 0.6 * dir }),
+  // Radio controls sit on a tabletop: keep the reaching hand level with the
+  // radio face instead of using the lower generic reach pose.
+  radioReach: ({ t, dir }) => ({ rig: rig({ lean: 0.16 * dir, handR: [(2.2 + Math.sin(t * 2) * 0.025) * dir, 1], elbowR: [1.35 * dir, 1.35] }), turn: 0.58 * dir, gazeY: 1 }),
+  radioPress: ({ t, dir }) => ({ rig: rig({ lean: 0.16 * dir, handR: [(2.2 + Math.max(Math.sin(t * 9), 0) * 0.06) * dir, 1], elbowR: [1.35 * dir, 1.35] }), turn: 0.58 * dir, gazeY: 1 }),
+  radioReachLow: ({ t, dir }) => ({ rig: rig({ lean: 0.16 * dir, handR: [(2.2 + Math.sin(t * 2) * 0.025) * dir, 2.55], elbowR: [1.35 * dir, 2] }), turn: 0.58 * dir, gazeY: 1 }),
+  radioPressLow: ({ t, dir }) => ({ rig: rig({ lean: 0.16 * dir, handR: [(2.2 + Math.max(Math.sin(t * 9), 0) * 0.06) * dir, 2.55], elbowR: [1.35 * dir, 2] }), turn: 0.58 * dir, gazeY: 1 }),
   press: ({ t, dir }) => ({ rig: rig({ lean: 0.15 * dir, handR: [(1.7 + Math.max(Math.sin(t * 6), 0) * 0.12) * dir, 1.35], elbowR: [1.05 * dir, 2] }), turn: 0.6 * dir }),
   knock: ({ t, dir }) => ({ rig: rig({ lean: 0.1 * dir, handR: [(1.35 + Math.abs(Math.sin(t * 9)) * 0.35) * dir, 0.95], elbowR: [1.2 * dir, 2] }), turn: 0.65 * dir }),
   peer: () => ({ rig: rig({ lean: 0.55, drop: 0.12, handL: [-0.6, 3.2], handR: [1.4, 2.9] }), turn: 0.6 }),
@@ -88560,6 +88566,7 @@ const HEIGHT = { XCU: 0.85, CU: 1.15, MCU: 1.55, MS: 2.35, OTS: 2.3, WS: 3.9, EW
 const FOV = { XCU: 20, CU: 22, MCU: 26, MS: 30, OTS: 34, WS: 40, EWS: 46 };
 const SPEED = { walk: 0.65, walkAway: 0.65, walkIn: 0.65, run: 1.8, push: 0.45 };
 const ShotScene = ({ section, shots }) => {
+  var _a;
   const frame = (0,esm.useCurrentFrame)();
   const { width, height, fps } = (0,esm.useVideoConfig)();
   const { shotStarts, frames } = sectionTiming(section);
@@ -88598,8 +88605,14 @@ const ShotScene = ({ section, shots }) => {
     root = [mix(root[0], goal[0], glide), mix(root[1], goal[1], glide), mix(root[2], goal[2], glide)];
   } else if (total > 0) {
     const travel = walked - total / 2;
-    if (look.view === "side") root[0] += travel * dir;
-    else root[2] += now.name === "walkIn" || steps[0].name === "walkIn" ? travel : -travel;
+    const locomotion = ((_a = steps.find((step) => (SPEED[step.name] ?? 0) > 0)) == null ? void 0 : _a.name) ?? now.name;
+    if (locomotion === "walk" || locomotion === "run" || locomotion === "push") {
+      root[0] += travel * dir;
+    } else if (locomotion === "walkIn") {
+      root[2] += travel;
+    } else if (locomotion === "walkAway") {
+      root[2] -= travel;
+    }
   }
   const lying = Math.abs(look.rot) > 0.5;
   if (lying && shot.at !== "lie") root[1] -= 0.93;
@@ -88715,11 +88728,11 @@ const Day01_SHOTS = [
   // 012 Your phone still works, but nobody answers your calls.
   { lines: 1, set: "bedroom", size: "OTS", at: "stand", act: "phone>call@0.8>down:worried@2.3", cam: "push", focus: "window" },
   // 013 You turn on the television.
-  { lines: 1, set: "living", size: "MS", at: "right", act: "walkIn>remote@0.8", cam: "right", to: "sit" },
+  { lines: 1, set: "living", size: "MS", at: "right", act: "walk>remote@0.8", cam: "right", to: "sit", dir: -1 },
   // 014 Every channel is either showing prerecorded content or broadcasting an empty studio.
   { lines: 1, set: "living", size: "OTS", at: "stand", act: "remote", cam: "push", focus: "tv" },
   // 015 You walk outside.
-  { lines: 1, set: "porch", size: "MS", at: "door", act: "walkIn>stand:confused@0.9", cam: "pull", to: "stand", fx: "door" },
+  { lines: 1, set: "porch", size: "MS", at: "door", act: "walkAway>stand:confused@0.9", cam: "pull", to: "stand", fx: "door" },
   // 016 Cars are parked in the streets. Shops are open. Lights are still on.
   { lines: 1, set: "street", size: "WS", at: "road", act: "walkAway:confused", cam: "push", angle: "high" },
   // 017 But there isn’t a single person anywhere.
@@ -88755,7 +88768,7 @@ const Day03_SHOTS = [
   // 028 Restaurants are abandoned.
   { lines: 1, set: "diner", size: "MS", at: "stand", act: "peer:worried", cam: "left" },
   // 029 Vehicles are available everywhere.
-  { lines: 1, set: "street", size: "WS", at: "road", act: "walk>reach@2.2", cam: "right", angle: "low", to: "car", fx: "cardoor" },
+  { lines: 1, set: "street", size: "WS", at: "road", act: "walk>reach@2.2", cam: "right", angle: "low", to: "car", fx: "cardoor", dir: -1 },
   // 030 But there’s a problem.
   { lines: 1, set: "street", size: "MCU", at: "car", act: "turnL:worried>look:worried@0.6", cam: "push" },
   // 031 Modern cities depend on people constantly maintaining them.
@@ -88825,7 +88838,7 @@ const Day10_SHOTS = [
   // 055 Clean drinking water. Food that doesn’t require refrigeration. A secure place to sleep.
   { lines: 3, set: "table", size: "CU", cam: "right", angle: "top", fx: "water+food+bed" },
   // 056 And a reliable way to communicate, if any network remains available.
-  { lines: 1, set: "roof", size: "MCU", at: "radio", act: "wind:determined", cam: "push" },
+  { lines: 1, set: "roof", size: "MCU", at: "radioSide", act: "radioReachLow:determined>radioPressLow:determined@0.7>stand:determined@1.6", cam: "push", focus: "radio", dir: 1 },
   // 057 The world hasn’t disappeared.
   { lines: 1, set: "saferoom", size: "EWS", at: "seat", act: "hug:worried", cam: "hold", focus: "window" },
   // 058 But the world you knew is slowly becoming unusable.
@@ -88847,9 +88860,9 @@ const Day15_SHOTS = [
   // 062 You miss hearing someone complain.
   { lines: 1, set: "station", size: "WS", at: "sit", act: "sitSide>turnL:surprised@0.9", cam: "left" },
   // 063 You miss conversations that once seemed completely unimportant.
-  { lines: 1, set: "school", size: "MS", at: "door", act: "walkIn>peer@1.8>down:worried@2.8", cam: "left", to: "desk" },
+  { lines: 1, set: "school", size: "MS", at: "door", act: "walk>peer@1.8>down:worried@2.8", cam: "left", to: "desk", dir: 1 },
   // 064 You turn on the radio just to hear another human voice.
-  { lines: 1, set: "saferoom", size: "CU", at: "floor", act: "wind>floor@1.4>sleep@2.4", cam: "push", focus: "radio" },
+  { lines: 1, set: "saferoom", size: "MCU", at: "radioSide", act: "radioReach:determined>radioPress:determined@0.7>stand:determined@1.6", cam: "push", focus: "radio", dir: -1 },
   // 065 Even prerecorded broadcasts begin to feel comforting.
   { lines: 1, set: "saferoom", size: "MCU", at: "floor", act: "floor>floor:smile@1.3", cam: "hold", frame: "right" },
   // 066 Because survival isn’t only about physical needs.
@@ -88873,7 +88886,7 @@ const Day20_SHOTS = [
   // 071 You explore places you once visited every day.
   { lines: 1, set: "street", size: "MS", at: "road", act: "walkAway", cam: "pull", pack: true },
   // 072 Schools.
-  { lines: 1, set: "school", size: "WS", at: "door", act: "walkIn>stand:worried@0.6", cam: "push", pack: true },
+  { lines: 1, set: "school", size: "WS", at: "door", act: "walkAway>stand:worried@0.6", cam: "push", pack: true },
   // 073 Shopping malls.
   { lines: 1, set: "mall", size: "WS", at: "left", act: "walk", cam: "push", angle: "high", pack: true },
   // 074 Restaurants.
@@ -88945,7 +88958,7 @@ const Day30_SHOTS = [
   // 099 You’ve learned that comfort and survival are two very different things.
   { lines: 1, set: "garden", size: "MS", at: "porch", act: "cup>cup:smile@2.4", cam: "push" },
   // 100 But there’s one problem you still cannot solve.
-  { lines: 1, set: "roof", size: "MCU", at: "radio", act: "wind:worried", cam: "push" },
+  { lines: 1, set: "roof", size: "MCU", at: "radioSide", act: "radioReachLow:determined>radioPressLow:determined@0.7>stand:determined@1.6", cam: "push", focus: "radio", dir: 1 },
   // 101 You don’t know if anyone else is alive.
   { lines: 1, set: "roof", size: "EWS", at: "stand", act: "shout>stand:worried@1.5", cam: "pull", angle: "high" },
   // 102 And that uncertainty may be harder to live with than anything else.
@@ -88992,13 +89005,10 @@ const Day30 = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(ShotScene, { section: "D
 
 
 const SCENES = { ColdOpen: ColdOpen, Day01: Day01, Day03: Day03, Day07: Day07, Day10: Day10, Day15: Day15, Day20: Day20, Day25: Day25, Day30: Day30 };
-const MainComposition = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(esm.AbsoluteFill, { style: { background: "#000" }, children: [
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.Series, { children: SECTIONS.map((name) => {
-    const Scene = SCENES[name];
-    return /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.Series.Sequence, { durationInFrames: sectionTiming(name).frames, children: /* @__PURE__ */ (0,jsx_runtime.jsx)(Scene, {}) }, name);
-  }) }),
-  /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.Audio, { src: (0,esm.staticFile)("narration.mp3") })
-] });
+const MainComposition = () => /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.AbsoluteFill, { style: { background: "#000" }, children: /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.Series, { children: SECTIONS.map((name) => {
+  const Scene = SCENES[name];
+  return /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.Series.Sequence, { durationInFrames: sectionTiming(name).frames, children: /* @__PURE__ */ (0,jsx_runtime.jsx)(Scene, {}) }, name);
+}) }) });
 
 ;// ./src/Root.tsx
 
@@ -89008,10 +89018,7 @@ const MainComposition = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(esm.AbsoluteF
 
 const preview = (name) => () => {
   const Scene = SCENES[name];
-  return /* @__PURE__ */ (0,jsx_runtime.jsxs)(esm.AbsoluteFill, { children: [
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(Scene, {}),
-    /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.Sequence, { from: -sectionTiming(name).from, children: /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.Audio, { src: (0,esm.staticFile)("narration.mp3") }) })
-  ] });
+  return /* @__PURE__ */ (0,jsx_runtime.jsx)(esm.AbsoluteFill, { children: /* @__PURE__ */ (0,jsx_runtime.jsx)(Scene, {}) });
 };
 const PREVIEWS = SECTIONS.map((name) => ({ name, component: preview(name) }));
 const Root = () => /* @__PURE__ */ (0,jsx_runtime.jsxs)(jsx_runtime.Fragment, { children: [
@@ -131423,7 +131430,7 @@ addSequenceStackTraces(Folder);
 /******/ 	
 /******/ 	/* webpack/runtime/getFullHash */
 /******/ 	(() => {
-/******/ 		__webpack_require__.h = () => ("d0cca0d849f01672")
+/******/ 		__webpack_require__.h = () => ("0d31ce6891f47eea")
 /******/ 	})();
 /******/ 	
 /******/ 	/* webpack/runtime/global */
