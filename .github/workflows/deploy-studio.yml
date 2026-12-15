@@ -21,7 +21,7 @@ jobs:
           node-version: 20
 
       - name: Extract project
-        run: unzip -o survival-logic-video-v2.zip
+        run: unzip -o survival-logic-video-v2-improved.zip
 
       - name: Install dependencies
         working-directory: survival-logic-video
